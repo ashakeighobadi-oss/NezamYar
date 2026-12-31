@@ -313,7 +313,7 @@ export function DashboardPage() {
                 برنامه زمان‌بندی امروز
               </h3>
               <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                کارهای زمان‌بندی‌شده برای پنج‌شنبه ۱۱ دی
+                کارهای زمان‌بندی‌شده برای {TODAY_FULL_LABEL}
               </p>
             </div>
             <button
