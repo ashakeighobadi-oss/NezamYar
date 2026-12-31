@@ -169,6 +169,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return {
       name: saved?.name?.trim() || DEFAULT_PROFILE.name,
       role: saved?.role?.trim() || DEFAULT_PROFILE.role,
+      interests: saved?.interests || '',
+      dislikes: saved?.dislikes || '',
+      assistantName: saved?.assistantName?.trim() || 'آریا',
+      onboarded: saved?.onboarded ?? false,
     };
   });
 
