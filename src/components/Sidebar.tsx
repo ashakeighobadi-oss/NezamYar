@@ -1,6 +1,6 @@
 import { useApp } from '../store/AppContext';
 import type { PageId } from '../types';
-import { getInitials } from '../utils/persian';
+import { getInitials, toFa } from '../utils/persian';
 import { Icon } from './Icon';
 
 interface NavItem {
@@ -45,7 +45,13 @@ export function Sidebar() {
     theme,
     toggleTheme,
     profile,
+    tasks,
+    habits,
   } = useApp();
+  const pendingCount = tasks.filter((t) => !t.completed).length;
+  const habitsLeft = habits.filter((h) => !h.doneToday).length;
+  const badgeFor = (id: PageId): number =>
+    id === 'matrix' ? pendingCount : id === 'habits' ? habitsLeft : 0;
 
   const isDark = theme === 'dark';
 
@@ -126,7 +132,12 @@ export function Sidebar() {
                         : ''
                     }`}
                   />
-                  {!sidebarCollapsed && <span className="truncate">{item.id === 'assistant' ? `دستیار هوشمند ${profile.assistantName || 'آریا'}` : item.label}</span>}
+                  {!sidebarCollapsed && <span className="truncate flex-1 text-right">{item.id === 'assistant' ? `دستیار هوشمند ${profile.assistantName || 'آریا'}` : item.label}</span>}
+                  {!sidebarCollapsed && badgeFor(item.id) > 0 && (
+                    <span className="min-w-6 h-6 px-1.5 rounded-full bg-light-error dark:bg-dark-error text-white text-label-sm font-label flex items-center justify-center tabular-nums shrink-0">
+                      {toFa(badgeFor(item.id))}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -258,6 +269,58 @@ export function Sidebar() {
           </aside>
         </div>
       )}
+
+      {/* Mobile Bottom Navigation */}
+      <nav
+        aria-label="منوی پایین گوشی"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 backdrop-blur-md border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        <div className="grid grid-cols-5">
+          {NAV_ITEMS.slice(0, 4).map((item) => {
+            const isActive = activePage === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActivePage(item.id)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative flex flex-col items-center gap-0.5 py-2 font-label text-label-sm transition-colors ${
+                  isActive
+                    ? 'text-light-primary dark:text-dark-primary'
+                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                }`}
+              >
+                <Icon name={item.icon} filled={isActive} className="text-[22px]" />
+                <span className="truncate max-w-full px-1">{item.id === 'matrix' ? 'ماتریس' : item.id === 'planner' ? 'برنامه' : item.label}</span>
+                {badgeFor(item.id) > 0 && (
+                  <span className="absolute top-1 right-1/2 translate-x-5 min-w-5 h-5 px-1 rounded-full bg-light-error dark:bg-dark-error text-white text-[11px] font-label flex items-center justify-center tabular-nums">
+                    {toFa(badgeFor(item.id))}
+                  </span>
+                )}
+                {isActive && <span className="absolute top-0 h-0.5 w-10 rounded-full bg-light-primary dark:bg-dark-primary" />}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className={`relative flex flex-col items-center gap-0.5 py-2 font-label text-label-sm transition-colors ${
+              ['assistant', 'habits', 'reports', 'settings'].includes(activePage)
+                ? 'text-light-primary dark:text-dark-primary'
+                : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+            }`}
+          >
+            <Icon name="more_horiz" className="text-[22px]" />
+            <span>بیشتر</span>
+            {habitsLeft > 0 && (
+              <span className="absolute top-1 right-1/2 translate-x-5 min-w-5 h-5 px-1 rounded-full bg-light-error dark:bg-dark-error text-white text-[11px] font-label flex items-center justify-center tabular-nums">
+                {toFa(habitsLeft)}
+              </span>
+            )}
+          </button>
+        </div>
+      </nav>
     </>
   );
 }

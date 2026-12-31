@@ -56,7 +56,7 @@ function InstallButton() {
   if (installed || dismissed) return null;
 
   return (
-    <div className="fixed right-5 z-50 flex flex-col items-end gap-2" style={{ bottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}>
+    <div className="fixed right-5 bottom-24 lg:bottom-5 z-50 flex flex-col items-end gap-2">
       {showHelp && (
         <div className="max-w-xs p-4 rounded-2xl bg-white dark:bg-[#1e1e2e] text-light-on-surface dark:text-dark-on-surface shadow-xl text-sm leading-7">
           <p className="font-bold mb-1">نصب نظم‌یار روی {isMobile ? 'گوشی' : 'کامپیوتر'}</p>
@@ -220,7 +220,7 @@ function AppShell() {
     <div className="min-h-screen flex bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface">
       <Sidebar />
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div key={activePage} className="flex-1 flex flex-col min-w-0 pb-20 lg:pb-0 page-enter">
         {renderPage()}
       </div>
 

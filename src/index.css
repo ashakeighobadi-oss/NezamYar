@@ -274,3 +274,10 @@
 @media (max-width: 767px) {
   input, select, textarea { font-size: 16px !important; }
 }
+
+.page-enter { animation: pageEnter 0.28s ease both; }
+@keyframes pageEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+::selection { background: #583cb4; color: #fff; }
+* { scrollbar-width: thin; scrollbar-color: rgba(88,60,180,0.45) transparent; }
+button, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #583cb4; outline-offset: 2px; }
