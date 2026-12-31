@@ -33,8 +33,13 @@ function InstallButton() {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [showHelp, setShowHelp] = useState(false);
   const [installed] = useState(
-    () => window.matchMedia('(display-mode: standalone)').matches,
+    () =>
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as { standalone?: boolean }).standalone === true,
   );
+  const ua = window.navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua);
+  const isMobile = isIOS || /Android/.test(ua) || window.innerWidth < 768;
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -48,13 +53,29 @@ function InstallButton() {
   if (installed) return null;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2">
+    <div className="fixed right-5 z-50 flex flex-col items-end gap-2" style={{ bottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}>
       {showHelp && (
         <div className="max-w-xs p-4 rounded-2xl bg-white dark:bg-[#1e1e2e] text-light-on-surface dark:text-dark-on-surface shadow-xl text-sm leading-7">
-          <p className="font-bold mb-1">نصب نظم‌یار روی کامپیوتر</p>
-          <p>در کروم: منوی ⋮ بالا سمت راست ← «ذخیره و اشتراک‌گذاری» ← «نصب صفحه به‌عنوان برنامه».</p>
-          <p>در اج: منوی ⋯ ← «برنامه‌ها» ← «نصب این سایت به‌عنوان برنامه».</p>
-          <p>بعد از نصب، آیکون نظم‌یار روی دسکتاپ می‌آید و مستقیم بازش می‌کنی.</p>
+          <p className="font-bold mb-1">نصب نظم‌یار روی {isMobile ? 'گوشی' : 'کامپیوتر'}</p>
+          {isIOS ? (
+            <>
+              <p>در سافاری: دکمه‌ی اشتراک‌گذاری (مربع با فلش رو به بالا) رو بزن.</p>
+              <p>بعد «افزودن به صفحه اصلی» (Add to Home Screen) رو انتخاب کن و «افزودن» رو بزن.</p>
+              <p>آیکون نظم‌یار روی صفحه‌ی اصلی گوشی می‌آید و مثل برنامه باز می‌شود.</p>
+            </>
+          ) : isMobile ? (
+            <>
+              <p>در کروم گوشی: منوی ⋮ بالا سمت راست رو بزن.</p>
+              <p>بعد «نصب برنامه» یا «افزودن به صفحه اصلی» رو انتخاب کن.</p>
+              <p>آیکون نظم‌یار روی صفحه‌ی اصلی گوشی می‌آید و مثل برنامه باز می‌شود، حتی بدون اینترنت.</p>
+            </>
+          ) : (
+            <>
+              <p>در کروم: منوی ⋮ بالا سمت راست ← «ذخیره و اشتراک‌گذاری» ← «نصب صفحه به‌عنوان برنامه».</p>
+              <p>در اج: منوی ⋯ ← «برنامه‌ها» ← «نصب این سایت به‌عنوان برنامه».</p>
+              <p>بعد از نصب، آیکون نظم‌یار روی دسکتاپ می‌آید و مستقیم بازش می‌کنی.</p>
+            </>
+          )}
         </div>
       )}
       <button
@@ -71,8 +92,9 @@ function InstallButton() {
         className="px-4 py-3 rounded-full bg-[#583cb4] text-white font-label text-label-md flex items-center gap-2 shadow-lg hover:bg-[#4a3199] transition-colors"
       >
         <Icon name="download" className="text-[20px]" />
-        <span>نصب برنامه روی کامپیوتر</span>
+        <span>{isMobile ? 'نصب برنامه روی گوشی' : 'نصب برنامه روی کامپیوتر'}</span>
       </button>
+      {!isMobile && (
       <button
         type="button"
         onClick={downloadSetupFile}
@@ -81,6 +103,7 @@ function InstallButton() {
         <Icon name="file_download" className="text-[20px]" />
         <span>دانلود فایل نصب</span>
       </button>
+      )}
     </div>
   );
 }
