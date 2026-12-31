@@ -33,13 +33,18 @@ export function ReportsPage() {
   const completed = tasks.filter((t) => t.completed).length;
   const pending = total - completed;
   const rate = total ? Math.round((completed / total) * 100) : 0;
-  const week4BarPct = total ? Math.max(8, Math.round((completed / Math.max(total, 1)) * 95)) : 4;
-
+  const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  const doneAt = tasks.filter((t) => t.completed).map((t) => t.completedAt ?? t.createdAt);
+  const weekCount = (weeksAgo: number) =>
+    doneAt.filter((ts) => ts > now - (weeksAgo + 1) * WEEK_MS && ts <= now - weeksAgo * WEEK_MS).length;
+  const weekCounts = [weekCount(3), weekCount(2), weekCount(1), weekCount(0)];
+  const maxWeek = Math.max(...weekCounts, 1);
   const weeks = [
-    { label: 'هفته اول', count: 0, pct: 4, barClass: 'bg-light-navy-container dark:bg-dark-navy-container', textClass: 'text-light-on-surface-variant dark:text-dark-on-surface-variant' },
-    { label: 'هفته دوم', count: 0, pct: 4, barClass: 'bg-light-navy-container dark:bg-dark-navy-container', textClass: 'text-light-on-surface-variant dark:text-dark-on-surface-variant' },
-    { label: 'هفته سوم', count: 0, pct: 4, barClass: 'bg-light-purple dark:bg-dark-purple', textClass: 'text-light-on-surface-variant dark:text-dark-on-surface-variant' },
-    { label: 'این هفته', count: completed, pct: week4BarPct, barClass: 'bg-light-turquoise dark:bg-dark-turquoise', textClass: 'text-light-turquoise dark:text-dark-turquoise' },
+    { label: 'سه هفته پیش', count: weekCounts[0], pct: Math.max(4, Math.round((weekCounts[0] / maxWeek) * 95)), barClass: 'bg-light-navy-container dark:bg-dark-navy-container', textClass: 'text-light-on-surface-variant dark:text-dark-on-surface-variant' },
+    { label: 'دو هفته پیش', count: weekCounts[1], pct: Math.max(4, Math.round((weekCounts[1] / maxWeek) * 95)), barClass: 'bg-light-navy-container dark:bg-dark-navy-container', textClass: 'text-light-on-surface-variant dark:text-dark-on-surface-variant' },
+    { label: 'هفته گذشته', count: weekCounts[2], pct: Math.max(4, Math.round((weekCounts[2] / maxWeek) * 95)), barClass: 'bg-light-purple dark:bg-dark-purple', textClass: 'text-light-on-surface-variant dark:text-dark-on-surface-variant' },
+    { label: 'این هفته', count: weekCounts[3], pct: Math.max(4, Math.round((weekCounts[3] / maxWeek) * 95)), barClass: 'bg-light-turquoise dark:bg-dark-turquoise', textClass: 'text-light-turquoise dark:text-dark-turquoise' },
   ];
 
   return (

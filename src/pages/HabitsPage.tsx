@@ -112,7 +112,7 @@ export function HabitsPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => deleteHabit(h.id)}
+                      onClick={() => { if (window.confirm('این عادت حذف شود؟')) deleteHabit(h.id); }}
                       aria-label="حذف عادت"
                       className="w-9 h-9 rounded-md flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error hover:bg-light-error-container/30 dark:hover:bg-dark-error-container/30 transition-colors"
                     >

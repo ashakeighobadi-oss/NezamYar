@@ -45,11 +45,17 @@ export function SettingsPage() {
 
   const [nameInput, setNameInput] = useState(profile.name);
   const [roleInput, setRoleInput] = useState(profile.role);
+  const [interestsInput, setInterestsInput] = useState(profile.interests ?? '');
+  const [dislikesInput, setDislikesInput] = useState(profile.dislikes ?? '');
+  const [assistantInput, setAssistantInput] = useState(profile.assistantName ?? 'آریا');
   const [pendingClear, setPendingClear] = useState<ClearScope | null>(null);
 
   useEffect(() => {
     setNameInput(profile.name);
     setRoleInput(profile.role);
+    setInterestsInput(profile.interests ?? '');
+    setDislikesInput(profile.dislikes ?? '');
+    setAssistantInput(profile.assistantName ?? 'آریا');
   }, [profile]);
 
   const completedCount = tasks.filter((t) => t.completed).length;
@@ -81,7 +87,7 @@ export function SettingsPage() {
             </h2>
             <button
               type="button"
-              onClick={() => saveProfile({ name: nameInput, role: roleInput })}
+              onClick={() => saveProfile({ name: nameInput, role: roleInput, interests: interestsInput, dislikes: dislikesInput, assistantName: assistantInput })}
               className="px-3.5 py-1.5 rounded-md bg-light-primary/10 dark:bg-dark-primary/15 text-light-primary dark:text-dark-primary font-label text-label-md hover:opacity-85 transition-opacity active:scale-[0.98] whitespace-nowrap"
             >
               ذخیره پروفایل
@@ -109,6 +115,18 @@ export function SettingsPage() {
                 onChange={(e) => setRoleInput(e.target.value)}
                 className="px-3.5 py-2.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
               />
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">علاقه‌مندی‌ها</span>
+              <input type="text" value={interestsInput} onChange={(e) => setInterestsInput(e.target.value)} placeholder="مثلاً ورزش، کتاب، برنامه‌نویسی" className="px-3.5 py-2.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" />
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">کارهایی که دوست نداری</span>
+              <input type="text" value={dislikesInput} onChange={(e) => setDislikesInput(e.target.value)} placeholder="مثلاً کارهای اداری" className="px-3.5 py-2.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" />
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">اسم دستیار</span>
+              <input type="text" value={assistantInput} onChange={(e) => setAssistantInput(e.target.value)} placeholder="آریا" className="px-3.5 py-2.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" />
             </label>
           </div>
         </section>
@@ -157,13 +175,7 @@ export function SettingsPage() {
                 چیدمان راست‌به‌چپ با تقویم جلالی
               </p>
             </div>
-            <select
-              defaultValue="fa"
-              aria-label="زبان رابط کاربری"
-              className="px-3.5 py-2 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md"
-            >
-              <option value="fa">فارسی (ایران)</option>
-            </select>
+            <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">فارسی (ایران)</span>
           </div>
         </section>
 
@@ -205,6 +217,36 @@ export function SettingsPage() {
               className="w-4 h-4 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary focus:ring-light-primary"
             />
           </label>
+        </section>
+
+        {/* Backup */}
+        <section className="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/50 shadow-sm flex flex-col gap-gutter-md">
+          <h2 className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">پشتیبان‌گیری از اطلاعات</h2>
+          <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            اطلاعاتت فقط روی همین دستگاه ذخیره می‌شود. برای اینکه گم نشود، گاهی یک فایل پشتیبان دانلود کن.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => {
+              const data: Record<string, string | null> = {};
+              for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('nezamyar')) data[k] = localStorage.getItem(k); }
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+              a.download = 'nezamyar-backup.json'; a.click(); URL.revokeObjectURL(a.href);
+            }} className="px-4 py-2.5 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">
+              دانلود فایل پشتیبان
+            </button>
+            <label className="px-4 py-2.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md cursor-pointer">
+              بازگردانی از فایل پشتیبان
+              <input type="file" accept="application/json" className="hidden" onChange={async (e) => {
+                const f = e.target.files?.[0]; if (!f) return;
+                try {
+                  const data = JSON.parse(await f.text()) as Record<string, string>;
+                  Object.entries(data).forEach(([k, v]) => { if (k.startsWith('nezamyar') && typeof v === 'string') localStorage.setItem(k, v); });
+                  window.location.reload();
+                } catch { window.alert('فایل پشتیبان معتبر نیست.'); }
+              }} />
+            </label>
+          </div>
         </section>
 
         {/* Data Management */}

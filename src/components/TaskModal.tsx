@@ -10,12 +10,17 @@ import {
   QUADRANT_META,
   TASK_CATEGORIES,
   TODAY_DAY,
+  TODAY_MONTH,
+  TODAY_YEAR,
+  TODAY_MONTH_INDEX,
+  TODAY_YEAR_NUM,
+  daysInJalaliMonth,
   toEnDigits,
   toFa,
 } from '../utils/persian';
 import { Icon } from './Icon';
 
-const DAY_OPTIONS = Array.from({ length: 30 }, (_, i) => i + 1);
+
 
 const PREVIEW_STYLES: Record<Quadrant, string> = {
   q1: 'bg-light-error-container/60 dark:bg-dark-error-container/40 text-light-on-error-container dark:text-dark-on-error-container',
@@ -40,8 +45,8 @@ export function TaskModal() {
   const [isImportant, setIsImportant] = useState(true);
   const [isUrgent, setIsUrgent] = useState(true);
   const [day, setDay] = useState<number>(TODAY_DAY);
-  const [month, setMonth] = useState<string>('دی');
-  const [year, setYear] = useState<string>('۱۴۰۵');
+  const [month, setMonth] = useState<string>(TODAY_MONTH);
+  const [year, setYear] = useState<string>(TODAY_YEAR);
   const [time, setTime] = useState('15:30');
   const [timeBlock, setTimeBlock] = useState<TimeBlock>('afternoon');
   const [category, setCategory] = useState<string>('پروژه نظم‌یار');
@@ -58,8 +63,8 @@ export function TaskModal() {
       setIsImportant(flags.isImportant);
       setIsUrgent(flags.isUrgent);
       setDay(t.day || TODAY_DAY);
-      setMonth(t.month || 'دی');
-      setYear(t.year || '۱۴۰۵');
+      setMonth(t.month || TODAY_MONTH);
+      setYear(t.year || TODAY_YEAR);
       setTime(toTimeInputValue(t.time));
       setTimeBlock(t.timeBlock || 'afternoon');
       setCategory(t.category || 'کاری');
@@ -71,8 +76,8 @@ export function TaskModal() {
       setIsImportant(flags.isImportant);
       setIsUrgent(flags.isUrgent);
       setDay(taskModal.day ?? TODAY_DAY);
-      setMonth('دی');
-      setYear('۱۴۰۵');
+      setMonth(TODAY_MONTH);
+      setYear(TODAY_YEAR);
       setTime(toTimeInputValue(taskModal.time));
       setTimeBlock(taskModal.timeBlock ?? (flags.isUrgent ? 'morning' : 'afternoon'));
       setCategory('پروژه نظم‌یار');
@@ -273,7 +278,7 @@ export function TaskModal() {
                   onChange={(e) => setDay(Number(e.target.value))}
                   className="px-2 py-2.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md tabular-nums"
                 >
-                  {DAY_OPTIONS.map((d) => (
+                  {Array.from({ length: daysInJalaliMonth(Number(year.replace(/[۰-۹]/g, (c) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)))) || TODAY_YEAR_NUM, Math.max(0, JALALI_MONTHS.indexOf(month as never))) }, (_, i) => i + 1).map((d) => (
                     <option key={d} value={d}>
                       {toFa(d)}
                     </option>

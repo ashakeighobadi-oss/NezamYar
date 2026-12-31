@@ -3,7 +3,7 @@ import { Header } from '../components/Header';
 import { Icon } from '../components/Icon';
 import { useApp } from '../store/AppContext';
 import type { TimeBlock } from '../types';
-import { TIME_BLOCK_META, TODAY_FULL_LABEL, toFa } from '../utils/persian';
+import { isTodayTask, TIME_BLOCK_META, TODAY_FULL_LABEL, toFa } from '../utils/persian';
 
 const BLOCKS: TimeBlock[] = ['morning', 'afternoon', 'evening'];
 
@@ -58,7 +58,9 @@ export function DailyPlannerPage() {
         {BLOCKS.map((block) => {
           const meta = TIME_BLOCK_META[block];
           const style = BLOCK_STYLES[block];
-          const list = tasks.filter((t) => (t.timeBlock || 'morning') === block);
+          const todays = tasks.filter(isTodayTask);
+          const pool = todays.length > 0 ? todays : tasks;
+          const list = pool.filter((t) => (t.timeBlock || 'morning') === block);
           const isDropTarget = dragOverBlock === block;
 
           return (

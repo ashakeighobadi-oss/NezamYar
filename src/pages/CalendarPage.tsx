@@ -3,7 +3,7 @@ import { Header } from '../components/Header';
 import { Icon } from '../components/Icon';
 import { useApp } from '../store/AppContext';
 import type { Quadrant, Task } from '../types';
-import { TODAY_DAY, TODAY_SHORT_LABEL, toFa, WEEKDAY_FULL } from '../utils/persian';
+import { daysInJalaliMonth, JALALI_MONTHS, jalaliMonthStartWeekday, TODAY_DAY, TODAY_MONTH_INDEX, TODAY_SHORT_LABEL, TODAY_YEAR, TODAY_YEAR_NUM, toFa, WEEKDAY_FULL } from '../utils/persian';
 
 const Q_CHIP_STYLES: Record<Quadrant, string> = {
   q1: 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container',
@@ -12,25 +12,46 @@ const Q_CHIP_STYLES: Record<Quadrant, string> = {
   q4: 'bg-light-turquoise-container dark:bg-dark-turquoise-container text-light-on-turquoise-container dark:text-dark-on-turquoise-container',
 };
 
-const DAYS_IN_MONTH = Array.from({ length: 30 }, (_, i) => i + 1);
-const WEEK_DAYS = [6, 7, 8, 9, 10, 11, 12];
+
 
 export function CalendarPage() {
   const { tasks, openTaskModal } = useApp();
   const [view, setView] = useState<'month' | 'week'>('month');
+  const [monthOffset, setMonthOffset] = useState(0);
+  const viewTotal = TODAY_YEAR_NUM * 12 + TODAY_MONTH_INDEX + monthOffset;
+  const viewYear = Math.floor(viewTotal / 12);
+  const viewMonth = ((viewTotal % 12) + 12) % 12;
+  const viewMonthName = JALALI_MONTHS[viewMonth];
+  const viewYearFa = toFa(viewYear);
+  const isCurrentMonth = monthOffset === 0;
+  const daysInMonth = daysInJalaliMonth(viewYear, viewMonth);
+  const startOffset = jalaliMonthStartWeekday(viewYear, viewMonth);
+  const DAYS_IN_MONTH = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+  const weekStart = Math.max(1, Math.min(TODAY_DAY - ((startOffset + TODAY_DAY - 1) % 7), daysInMonth - 6));
+  const WEEK_DAYS = Array.from({ length: 7 }, (_, i) => weekStart + i).filter((d) => d <= daysInMonth);
 
   const tasksByDay = useMemo(() => {
     const map: Record<number, Task[]> = {};
     tasks.forEach((t) => {
+      if ((t.month ?? viewMonthName) !== viewMonthName) return;
+      if (t.year && t.year !== viewYearFa) return;
       const d = Number(t.day) || TODAY_DAY;
       if (!map[d]) map[d] = [];
       map[d].push(t);
     });
     return map;
-  }, [tasks]);
+  }, [tasks, viewMonthName, viewYearFa]);
 
   const upcomingPending = useMemo(
-    () => tasks.filter((t) => !t.completed).slice(0, 6),
+    () =>
+      tasks
+        .filter((t) => !t.completed)
+        .sort((a, b) => {
+          const ma = JALALI_MONTHS.indexOf((a.month ?? '') as never);
+          const mb = JALALI_MONTHS.indexOf((b.month ?? '') as never);
+          return ma - mb || (a.day || 0) - (b.day || 0);
+        })
+        .slice(0, 6),
     [tasks]
   );
 
@@ -38,7 +59,7 @@ export function CalendarPage() {
     <>
       <Header
         title="تقویم شمسی"
-        subtitle="دی ۱۴۰۵ · مشاهده کارها و مهلت‌ها روی تقویم"
+        subtitle={`${viewMonthName} ${viewYearFa} · مشاهده کارها و مهلت‌ها روی تقویم`}
         extraControls={
           <div className="flex rounded-md bg-light-surface-container dark:bg-dark-surface-container p-1 shrink-0">
             <button
@@ -76,9 +97,22 @@ export function CalendarPage() {
         {/* Calendar Grid */}
         <section className="xl:col-span-8 p-gutter-lg rounded-lg bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 backdrop-blur-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/50 shadow-sm flex flex-col gap-gutter-md">
           <header className="flex items-center justify-between gap-2">
-            <h2 className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">
-              دی ماه ۱۴۰۵
-            </h2>
+            <div className="flex items-center gap-2">
+              <button type="button" aria-label="ماه قبل" onClick={() => setMonthOffset((v) => v - 1)} className="w-9 h-9 rounded-md flex items-center justify-center bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface">
+                <Icon name="chevron_right" className="text-[20px]" />
+              </button>
+              <h2 className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">
+                {viewMonthName} ماه {viewYearFa}
+              </h2>
+              <button type="button" aria-label="ماه بعد" onClick={() => setMonthOffset((v) => v + 1)} className="w-9 h-9 rounded-md flex items-center justify-center bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface">
+                <Icon name="chevron_left" className="text-[20px]" />
+              </button>
+              {!isCurrentMonth && (
+                <button type="button" onClick={() => setMonthOffset(0)} className="px-2.5 py-1.5 rounded-md bg-light-primary/10 dark:bg-dark-primary/15 text-light-primary dark:text-dark-primary font-label text-label-sm">
+                  برگشت به این ماه
+                </button>
+              )}
+            </div>
             <span className="font-label text-label-sm text-light-turquoise dark:text-dark-turquoise">
               {TODAY_SHORT_LABEL}
             </span>
@@ -95,8 +129,11 @@ export function CalendarPage() {
 
           {view === 'month' ? (
             <div className="grid grid-cols-7 gap-2">
+              {Array.from({ length: startOffset }, (_, i) => (
+                <span key={`blank-${i}`} aria-hidden="true" />
+              ))}
               {DAYS_IN_MONTH.map((d) => {
-                const isToday = d === TODAY_DAY;
+                const isToday = isCurrentMonth && d === TODAY_DAY;
                 const dayTasks = tasksByDay[d] || [];
                 return (
                   <button
@@ -147,7 +184,7 @@ export function CalendarPage() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-7 gap-2">
               {WEEK_DAYS.map((d) => {
-                const isToday = d === TODAY_DAY;
+                const isToday = isCurrentMonth && d === TODAY_DAY;
                 const dayTasks = tasksByDay[d] || [];
                 return (
                   <button
@@ -161,7 +198,7 @@ export function CalendarPage() {
                     }`}
                   >
                     <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
-                      {toFa(d)} دی
+                      {toFa(d)} {viewMonthName}
                     </span>
                     {dayTasks.length === 0 ? (
                       <span className="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -193,7 +230,7 @@ export function CalendarPage() {
               مهلت‌های پیش‌رو
             </h3>
             <span className="font-label text-label-sm text-light-primary dark:text-dark-primary">
-              دی ۱۴۰۵
+              {viewMonthName} {viewYearFa}
             </span>
           </div>
 
@@ -234,7 +271,7 @@ export function CalendarPage() {
                           : 'text-light-purple dark:text-dark-purple'
                       }`}
                     >
-                      {t.deadline || `${toFa(t.day || TODAY_DAY)} دی`} · {toFa(t.time || '۱۰:۰۰')}
+                      {t.deadline || `${toFa(t.day || TODAY_DAY)} ${t.month || viewMonthName}`} · {toFa(t.time || '۱۰:۰۰')}
                     </span>
                     <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
                       {t.title}

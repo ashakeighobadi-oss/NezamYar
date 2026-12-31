@@ -265,7 +265,7 @@ export function EisenhowerMatrixPage() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => deleteTask(t.id)}
+                              onClick={() => { if (window.confirm('این کار حذف شود؟')) deleteTask(t.id); }}
                               aria-label="حذف"
                               className="p-1.5 rounded-sm text-light-error dark:text-dark-error hover:bg-light-error-container/40 dark:hover:bg-dark-error-container/30 transition-colors"
                             >

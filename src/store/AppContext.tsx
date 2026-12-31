@@ -18,7 +18,7 @@ import type {
   ThemeMode,
   TimeBlock,
 } from '../types';
-import { getPriorityForQuadrant, TODAY_DAY, toFa } from '../utils/persian';
+import { getPriorityForQuadrant, isTodayTask, TODAY_DAY, TODAY_KEY, TODAY_MONTH, TODAY_WEEKDAY_INDEX, TODAY_YEAR, toFa } from '../utils/persian';
 
 const TASKS_KEY = 'nezamyar_tasks';
 const HABITS_KEY = 'nezamyar_habits';
@@ -77,15 +77,16 @@ function normalizeTasks(raw: unknown): Task[] {
         description: item.description ? String(item.description) : '',
         quadrant: q,
         priority: String(item.priority ?? getPriorityForQuadrant(q)),
-        deadline: String(item.deadline ?? `${toFa(TODAY_DAY)} دی ۱۴۰۵`),
+        deadline: String(item.deadline ?? `${toFa(TODAY_DAY)} ${TODAY_MONTH} ${TODAY_YEAR}`),
         day: Number(item.day) || TODAY_DAY,
-        month: item.month ? String(item.month) : 'دی',
-        year: item.year ? String(item.year) : '۱۴۰۵',
+        month: item.month ? String(item.month) : TODAY_MONTH,
+        year: item.year ? String(item.year) : TODAY_YEAR,
         time: String(item.time ?? '۱۴:۰۰'),
         timeBlock: tb,
         category: String(item.category ?? 'کاری'),
         completed: Boolean(item.completed),
         createdAt: Number(item.createdAt) || Date.now(),
+        completedAt: Number(item.completedAt) || undefined,
       };
     })
     .filter((t) => t.title.trim().length > 0);
@@ -188,9 +189,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [tasks, setTasks] = useState<Task[]>(() =>
     normalizeTasks(readStorage<unknown>(TASKS_KEY, []))
   );
-  const [habits, setHabits] = useState<Habit[]>(() =>
-    normalizeHabits(readStorage<unknown>(HABITS_KEY, []))
-  );
+  const [habits, setHabits] = useState<Habit[]>(() => {
+    const loaded = normalizeHabits(readStorage<unknown>(HABITS_KEY, []));
+    // New day: clear doneToday and start a fresh week grid on Saturday.
+    try {
+      const lastDay = localStorage.getItem('nezamyar_habits_day');
+      if (lastDay !== TODAY_KEY) {
+        localStorage.setItem('nezamyar_habits_day', TODAY_KEY);
+        if (lastDay) {
+          return loaded.map((h) => ({
+            ...h,
+            doneToday: false,
+            days: TODAY_WEEKDAY_INDEX === 0
+              ? [false, false, false, false, false, false, false]
+              : h.days.map((d, i) => (i === TODAY_WEEKDAY_INDEX ? false : d)),
+          }));
+        }
+      }
+    } catch { /* ignore */ }
+    return loaded;
+  });
 
   const [taskModal, setTaskModal] = useState<TaskModalOptions | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -212,6 +230,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     writeStorage(HABITS_KEY, habits);
   }, [habits]);
+
+  // Keep open tabs in sync instead of overwriting each other.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === TASKS_KEY) setTasks(normalizeTasks(readStorage<unknown>(TASKS_KEY, [])));
+      if (e.key === HABITS_KEY) setHabits(normalizeHabits(readStorage<unknown>(HABITS_KEY, [])));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  // Real reminders: notify about today's urgent tasks when enabled + permitted.
+  useEffect(() => {
+    if (!notifications.urgent || !('Notification' in window)) return;
+    if (Notification.permission !== 'granted') return;
+    const due = tasks.filter((t) => !t.completed && t.quadrant === 'q1' && isTodayTask(t));
+    if (due.length === 0) return;
+    const key = `nezamyar_notified_${TODAY_KEY}`;
+    try {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, '1');
+    } catch { /* ignore */ }
+    new Notification('نظم‌یار — کارهای فوری امروز', {
+      body: due.map((t) => t.title).join('، '),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notifications.urgent]);
 
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
@@ -275,6 +320,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const saveNotifications = useCallback(
     (next: NotificationPrefs) => {
+      if ((next.urgent || next.habits) && 'Notification' in window && Notification.permission === 'default') {
+        void Notification.requestPermission();
+      }
       setNotifications(next);
       writeStorage(NOTIFS_KEY, next);
       showToast('تنظیمات اعلان‌ها ذخیره شد.');
@@ -299,7 +347,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const toggleTask = useCallback((id: string) => {
     setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
+      prev.map((t) =>
+        t.id === id
+          ? { ...t, completed: !t.completed, completedAt: !t.completed ? Date.now() : undefined }
+          : t
+      )
     );
   }, []);
 
@@ -356,7 +408,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (h.id !== id) return h;
         const doneToday = !h.doneToday;
         const days = [...h.days];
-        days[5] = doneToday;
+        days[TODAY_WEEKDAY_INDEX] = doneToday;
         return {
           ...h,
           doneToday,
@@ -378,7 +430,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return {
           ...h,
           days,
-          doneToday: dayIndex === 5 ? nextVal : h.doneToday,
+          doneToday: dayIndex === TODAY_WEEKDAY_INDEX ? nextVal : h.doneToday,
           streak: Math.max(0, h.streak + streakDelta),
         };
       })

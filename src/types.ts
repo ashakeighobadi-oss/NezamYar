@@ -29,6 +29,7 @@ export interface Task {
   category: string;
   completed: boolean;
   createdAt: number;
+  completedAt?: number;
 }
 
 export interface Habit {

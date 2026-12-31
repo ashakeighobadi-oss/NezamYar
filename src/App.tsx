@@ -32,6 +32,9 @@ function downloadSetupFile() {
 function InstallButton() {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [showHelp, setShowHelp] = useState(false);
+  const [dismissed, setDismissed] = useState(() => {
+    try { return Number(localStorage.getItem('nezamyar_install_dismissed') ?? 0) > Date.now(); } catch { return false; }
+  });
   const [installed] = useState(
     () =>
       window.matchMedia('(display-mode: standalone)').matches ||
@@ -50,7 +53,7 @@ function InstallButton() {
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
-  if (installed) return null;
+  if (installed || dismissed) return null;
 
   return (
     <div className="fixed right-5 z-50 flex flex-col items-end gap-2" style={{ bottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}>
@@ -78,6 +81,17 @@ function InstallButton() {
           )}
         </div>
       )}
+      <button
+        type="button"
+        aria-label="بستن پیشنهاد نصب"
+        onClick={() => {
+          try { localStorage.setItem('nezamyar_install_dismissed', String(Date.now() + 7 * 24 * 60 * 60 * 1000)); } catch { /* ignore */ }
+          setDismissed(true);
+        }}
+        className="w-7 h-7 rounded-full bg-white/90 text-[#583cb4] shadow flex items-center justify-center text-sm"
+      >
+        ✕
+      </button>
       <button
         type="button"
         onClick={async () => {

@@ -62,7 +62,12 @@ function buildAriaReply(
 export function AriaAssistantPage() {
   const { tasks, habits, profile } = useApp();
   const [input, setInput] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    try { return JSON.parse(localStorage.getItem('nezamyar_aria_chat') ?? '[]') as ChatMessage[]; } catch { return []; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem('nezamyar_aria_chat', JSON.stringify(messages.slice(-50))); } catch { /* ignore */ }
+  }, [messages]);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const firstName = useMemo(
