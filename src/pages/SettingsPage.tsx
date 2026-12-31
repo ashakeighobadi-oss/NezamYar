@@ -250,8 +250,8 @@ export function SettingsPage() {
                   className="flex-1 min-w-0 px-3.5 py-2.5 rounded-md bg-white dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-amber-300 dark:border-amber-700 font-body text-body-md text-center tracking-widest focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                 />
                 <button type="button" onClick={() => {
-                  const normalized = giftCode.trim().toUpperCase().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/\s+/g, '');
-                  if (normalized === 'ASHA123' || normalized === 'اشا123') {
+                  const normalized = giftCode.trim().toLowerCase().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/\s+/g, '');
+                  if (normalized === 'asha123' || normalized === 'اشا123') {
                     localStorage.setItem('nezamyar_vip', '1');
                     document.body.classList.add('vip-gold');
                     setVip(true);

@@ -192,6 +192,51 @@ function OnboardingModal() {
   );
 }
 
+
+function UpdateNewsModal() {
+  const [open, setOpen] = useState(() => {
+    try { return localStorage.getItem('nezamyar_update_seen_v8') !== '1'; } catch { return false; }
+  });
+  if (!open) return null;
+  const close = () => {
+    try { localStorage.setItem('nezamyar_update_seen_v8', '1'); } catch { /* ignore */ }
+    setOpen(false);
+  };
+  const news = [
+    'ظاهر سه‌بعدی کامل سایت با کارت‌های شناور',
+    'کد جایزه و حالت طلایی برای دارندگان کد',
+    'منوی پایین گوشی و نشان تعداد کارها روی منوها',
+    'قابل نصب روی گوشی و کامپیوتر، حتی آفلاین',
+    'پشتیبان‌گیری و بازیابی اطلاعات با یک فایل',
+  ];
+  const fixes = [
+    'تاریخ سایت واقعی شد؛ دیگر ثابت نیست',
+    'تقویم واقعی با ماه قبل و بعد',
+    'عادت‌ها هر روز و هر هفته خودکار ریست می‌شوند',
+    'نمودار گزارش واقعی شد، عدد ساختگی ندارد',
+    'چت دستیار با رفتن به صفحه دیگر پاک نمی‌شود',
+  ];
+  return (
+    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-3 bg-black/50 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="تازه‌های نظم‌یار">
+      <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-2xl bg-white dark:bg-dark-surface-container p-5 shadow-2xl page-enter">
+        <h2 className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">🚀 آپدیت بزرگ نظم‌یار رسید!</h2>
+        <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">سازنده: اشا کیقبادی، دستیارش میوز</p>
+        <h3 className="font-title text-title-md text-emerald-600 dark:text-emerald-400 mt-4">✨ چیزهای جدید</h3>
+        <ul className="mt-1.5 flex flex-col gap-1">
+          {news.map((n) => <li key={n} className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">• {n}</li>)}
+        </ul>
+        <h3 className="font-title text-title-md text-rose-500 dark:text-rose-400 mt-4">🐛 باگ‌هایی که رفع شد</h3>
+        <ul className="mt-1.5 flex flex-col gap-1">
+          {fixes.map((n) => <li key={n} className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">• {n}</li>)}
+        </ul>
+        <button type="button" onClick={close} className="mt-5 w-full py-3 rounded-xl bg-gradient-to-l from-violet-600 to-indigo-600 text-white font-label text-label-lg shadow hover:opacity-90 active:scale-[0.98] transition-all">
+          فهمیدم، بزن بریم 🎉
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function AppShell() {
   useEffect(() => {
     try {
@@ -263,6 +308,7 @@ function AppShell() {
       <TaskModal />
       <InstallButton />
       <OnboardingModal />
+      <UpdateNewsModal />
 
       {toastMessage && (
         <div
