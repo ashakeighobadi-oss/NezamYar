@@ -18,6 +18,34 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: string }>;
 }
 
+
+function downloadSetupFile() {
+  const lines = [
+    '@echo off',
+    'title NezamYar Setup',
+    'echo ============================================',
+    'echo   NezamYar - Smart Planner - Setup',
+    'echo   Creator: Asha Keighobadi',
+    'echo ============================================',
+    'echo.',
+    'echo Installing NezamYar on your computer...',
+    'powershell -NoProfile -ExecutionPolicy Bypass -Command "$url='https://ashakeighobadi-oss.github.io/NezamYar/'; $chrome=@("$env:ProgramFiles\Google\Chrome\Application\chrome.exe","${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe","$env:LocalAppData\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1; $edge=@("$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe","${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1; $browser=if($chrome){$chrome}else{$edge}; $ws=New-Object -ComObject WScript.Shell; foreach($dir in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))){ $lnk=$ws.CreateShortcut((Join-Path $dir 'NezamYar.lnk')); if($browser){ $lnk.TargetPath=$browser; $lnk.Arguments='--app='+$url } else { $lnk.TargetPath=$url }; $lnk.Description='NezamYar - Smart Planner'; $lnk.Save() }; Write-Host 'Shortcut created on Desktop and Start Menu.'"',
+    'echo.',
+    'echo Installation finished successfully!',
+    'echo NezamYar icon is now on your Desktop.',
+    'echo Press any key to open NezamYar...',
+    'pause >nul',
+    'start "" "%USERPROFILE%\Desktop\NezamYar.lnk"',
+    '',
+  ];
+  const blob = new Blob([lines.join('\r\n')], { type: 'application/octet-stream' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'NezamYar-Setup.bat';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 function InstallButton() {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [showHelp, setShowHelp] = useState(false);
@@ -61,6 +89,14 @@ function InstallButton() {
       >
         <Icon name="download" className="text-[20px]" />
         <span>نصب برنامه روی کامپیوتر</span>
+      </button>
+      <button
+        type="button"
+        onClick={downloadSetupFile}
+        className="px-4 py-3 rounded-full bg-white text-[#583cb4] border-2 border-[#583cb4] font-label text-label-md flex items-center gap-2 shadow-lg hover:bg-[#efeaff] transition-colors"
+      >
+        <Icon name="file_download" className="text-[20px]" />
+        <span>دانلود فایل نصب</span>
       </button>
     </div>
   );
