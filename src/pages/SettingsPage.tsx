@@ -49,6 +49,9 @@ export function SettingsPage() {
   const [dislikesInput, setDislikesInput] = useState(profile.dislikes ?? '');
   const [assistantInput, setAssistantInput] = useState(profile.assistantName ?? 'آریا');
   const [pendingClear, setPendingClear] = useState<ClearScope | null>(null);
+  const [giftCode, setGiftCode] = useState('');
+  const [giftError, setGiftError] = useState(false);
+  const [vip, setVip] = useState(() => { try { return localStorage.getItem('nezamyar_vip') === '1'; } catch { return false; } });
 
   useEffect(() => {
     setNameInput(profile.name);
@@ -217,6 +220,51 @@ export function SettingsPage() {
               className="w-4 h-4 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary focus:ring-light-primary"
             />
           </label>
+        </section>
+
+        {/* Gift Code */}
+        <section className="p-gutter-lg rounded-lg bg-gradient-to-l from-amber-50 to-yellow-100 dark:from-amber-950/40 dark:to-yellow-900/30 border border-amber-300/70 dark:border-amber-700/60 shadow-sm flex flex-col gap-gutter-md">
+          <h2 className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">🎁 کد جایزه</h2>
+          {vip ? (
+            <div className="flex flex-col gap-2">
+              <p className="font-title text-title-md text-amber-700 dark:text-amber-300">👑 حالت طلایی فعال است!</p>
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                جایزه‌ات فعال شد: تم طلایی سه‌بعدی، نشان VIP کنار اسمت و دستیار ویژه. ممنون که کد اشا رو داشتی!
+              </p>
+              <button type="button" onClick={() => { localStorage.removeItem('nezamyar_vip'); document.body.classList.remove('vip-gold'); setVip(false); }} className="self-start px-3.5 py-1.5 rounded-md border border-amber-400 text-amber-700 dark:text-amber-300 font-label text-label-md">
+                خاموش کردن حالت طلایی
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                🔒 قابلیت «حالت طلایی» قفل است. اگه کد جایزه داری اینجا واردش کن تا برات فعال بشه.
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={giftCode}
+                  onChange={(e) => { setGiftCode(e.target.value); setGiftError(false); }}
+                  placeholder="کد جایزه رو وارد کن"
+                  dir="ltr"
+                  className="flex-1 min-w-0 px-3.5 py-2.5 rounded-md bg-white dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-amber-300 dark:border-amber-700 font-body text-body-md text-center tracking-widest focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                />
+                <button type="button" onClick={() => {
+                  const normalized = giftCode.trim().toUpperCase().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/\s+/g, '');
+                  if (normalized === 'ASHA123' || normalized === 'اشا123') {
+                    localStorage.setItem('nezamyar_vip', '1');
+                    document.body.classList.add('vip-gold');
+                    setVip(true);
+                  } else {
+                    setGiftError(true);
+                  }
+                }} className="px-5 py-2.5 rounded-md bg-gradient-to-l from-amber-400 to-yellow-500 text-amber-950 font-label text-label-lg shadow hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap">
+                  فعال کن 🎉
+                </button>
+              </div>
+              {giftError && <p className="font-body text-body-sm text-light-error dark:text-dark-error">این کد درست نیست؛ دوباره چک کن.</p>}
+            </div>
+          )}
         </section>
 
         {/* Backup */}

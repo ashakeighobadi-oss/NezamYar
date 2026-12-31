@@ -193,6 +193,12 @@ function OnboardingModal() {
 }
 
 function AppShell() {
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('nezamyar_vip') === '1') document.body.classList.add('vip-gold');
+    } catch { /* ignore */ }
+  }, []);
+
   const { activePage, toastMessage } = useApp();
 
   // 3D tilt: cards lean toward the cursor (desktop pointers only).

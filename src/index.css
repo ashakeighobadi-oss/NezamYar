@@ -338,3 +338,21 @@ input, select, textarea {
 @media (prefers-reduced-motion: reduce) {
   main section, main article, button { transition: none; }
 }
+
+/* ===== VIP Golden mode (gift code reward) ===== */
+body.vip-gold {
+  background-image:
+    radial-gradient(900px 500px at 85% -10%, rgba(245, 197, 66, 0.35), transparent 60%),
+    radial-gradient(700px 420px at 0% 110%, rgba(255, 170, 0, 0.22), transparent 60%);
+}
+body.vip-gold main section, body.vip-gold main article {
+  border-color: rgba(217, 164, 32, 0.55) !important;
+  box-shadow:
+    0 1px 2px rgba(120, 84, 0, 0.12),
+    0 12px 28px -8px rgba(217, 164, 32, 0.4),
+    0 34px 56px -24px rgba(160, 110, 0, 0.5),
+    inset 0 1px 0 rgba(255, 236, 170, 0.9);
+}
+body.vip-gold header, body.vip-gold aside {
+  box-shadow: 0 12px 32px -16px rgba(217, 164, 32, 0.65), inset 0 1px 0 rgba(255,236,170,0.8);
+}
