@@ -19,26 +19,9 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 
+
 function downloadSetupFile() {
-  const lines = [
-    '@echo off',
-    'title NezamYar Setup',
-    'echo ============================================',
-    'echo   NezamYar - Smart Planner - Setup',
-    'echo   Creator: Asha Keighobadi',
-    'echo ============================================',
-    'echo.',
-    'echo Installing NezamYar on your computer...',
-    'powershell -NoProfile -ExecutionPolicy Bypass -Command "$url='https://ashakeighobadi-oss.github.io/NezamYar/'; $chrome=@("$env:ProgramFiles\Google\Chrome\Application\chrome.exe","${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe","$env:LocalAppData\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1; $edge=@("$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe","${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1; $browser=if($chrome){$chrome}else{$edge}; $ws=New-Object -ComObject WScript.Shell; foreach($dir in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))){ $lnk=$ws.CreateShortcut((Join-Path $dir 'NezamYar.lnk')); if($browser){ $lnk.TargetPath=$browser; $lnk.Arguments='--app='+$url } else { $lnk.TargetPath=$url }; $lnk.Description='NezamYar - Smart Planner'; $lnk.Save() }; Write-Host 'Shortcut created on Desktop and Start Menu.'"',
-    'echo.',
-    'echo Installation finished successfully!',
-    'echo NezamYar icon is now on your Desktop.',
-    'echo Press any key to open NezamYar...',
-    'pause >nul',
-    'start "" "%USERPROFILE%\Desktop\NezamYar.lnk"',
-    '',
-  ];
-  const blob = new Blob([lines.join('\r\n')], { type: 'application/octet-stream' });
+  const blob = new Blob([atob('QGVjaG8gb2ZmDQp0aXRsZSBOZXphbVlhciBTZXR1cA0KZWNobyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQ0KZWNobyAgIE5lemFtWWFyIC0gU21hcnQgUGxhbm5lciAtIFNldHVwDQplY2hvICAgQ3JlYXRvcjogQXNoYSBLZWlnaG9iYWRpLCBBc3Npc3RhbnQ6IE11c2UNCmVjaG8gPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0NCmVjaG8uDQplY2hvIEluc3RhbGxpbmcgTmV6YW1ZYXIgb24geW91ciBjb21wdXRlci4uLg0KcG93ZXJzaGVsbCAtTm9Qcm9maWxlIC1FeGVjdXRpb25Qb2xpY3kgQnlwYXNzIC1Db21tYW5kICIkdXJsPSdodHRwczovL2FzaGFrZWlnaG9iYWRpLW9zcy5naXRodWIuaW8vTmV6YW1ZYXIvJzsgJGNocm9tZT1AKCIkZW52OlByb2dyYW1GaWxlc1xHb29nbGVcQ2hyb21lXEFwcGxpY2F0aW9uXGNocm9tZS5leGUiLCIke2VudjpQcm9ncmFtRmlsZXMoeDg2KX1cR29vZ2xlXENocm9tZVxBcHBsaWNhdGlvblxjaHJvbWUuZXhlIiwiJGVudjpMb2NhbEFwcERhdGFcR29vZ2xlXENocm9tZVxBcHBsaWNhdGlvblxjaHJvbWUuZXhlIikgfCBXaGVyZS1PYmplY3QgeyBUZXN0LVBhdGggJF8gfSB8IFNlbGVjdC1PYmplY3QgLUZpcnN0IDE7ICRlZGdlPUAoIiRlbnY6UHJvZ3JhbUZpbGVzXE1pY3Jvc29mdFxFZGdlXEFwcGxpY2F0aW9uXG1zZWRnZS5leGUiLCIke2VudjpQcm9ncmFtRmlsZXMoeDg2KX1cTWljcm9zb2Z0XEVkZ2VcQXBwbGljYXRpb25cbXNlZGdlLmV4ZSIpIHwgV2hlcmUtT2JqZWN0IHsgVGVzdC1QYXRoICRfIH0gfCBTZWxlY3QtT2JqZWN0IC1GaXJzdCAxOyAkYnJvd3Nlcj1pZigkY2hyb21lKXskY2hyb21lfWVsc2V7JGVkZ2V9OyAkd3M9TmV3LU9iamVjdCAtQ29tT2JqZWN0IFdTY3JpcHQuU2hlbGw7IGZvcmVhY2goJGRpciBpbiBAKFtFbnZpcm9ubWVudF06OkdldEZvbGRlclBhdGgoJ0Rlc2t0b3AnKSxbRW52aXJvbm1lbnRdOjpHZXRGb2xkZXJQYXRoKCdQcm9ncmFtcycpKSl7ICRsbms9JHdzLkNyZWF0ZVNob3J0Y3V0KChKb2luLVBhdGggJGRpciAnTmV6YW1ZYXIubG5rJykpOyBpZigkYnJvd3Nlcil7ICRsbmsuVGFyZ2V0UGF0aD0kYnJvd3NlcjsgJGxuay5Bcmd1bWVudHM9Jy0tYXBwPScrJHVybCB9IGVsc2UgeyAkbG5rLlRhcmdldFBhdGg9JHVybCB9OyAkbG5rLkRlc2NyaXB0aW9uPSdOZXphbVlhciAtIFNtYXJ0IFBsYW5uZXInOyAkbG5rLlNhdmUoKSB9OyBXcml0ZS1Ib3N0ICdTaG9ydGN1dCBjcmVhdGVkIG9uIERlc2t0b3AgYW5kIFN0YXJ0IE1lbnUuJyINCmVjaG8uDQplY2hvIEluc3RhbGxhdGlvbiBmaW5pc2hlZCBzdWNjZXNzZnVsbHkhDQplY2hvIE5lemFtWWFyIGljb24gaXMgbm93IG9uIHlvdXIgRGVza3RvcCBhbmQgU3RhcnQgTWVudS4NCmVjaG8gUHJlc3MgYW55IGtleSB0byBvcGVuIE5lemFtWWFyLi4uDQpwYXVzZSA+bnVsDQpzdGFydCAiIiAiJVVTRVJQUk9GSUxFJVxEZXNrdG9wXE5lemFtWWFyLmxuayINCg==')], { type: 'application/octet-stream' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'NezamYar-Setup.bat';
