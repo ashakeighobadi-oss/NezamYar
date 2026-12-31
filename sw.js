@@ -1,4 +1,4 @@
-const CACHE = 'nezamyar-v6';
+const CACHE = 'nezamyar-v7';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
