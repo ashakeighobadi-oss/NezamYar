@@ -85,6 +85,76 @@ function InstallButton() {
   );
 }
 
+
+function OnboardingModal() {
+  const { profile, saveProfile } = useApp();
+  const [name, setName] = useState('');
+  const [interests, setInterests] = useState('');
+  const [dislikes, setDislikes] = useState('');
+  const [assistantName, setAssistantName] = useState('آریا');
+
+  if (profile.onboarded) return null;
+
+  const inputCls =
+    'w-full px-4 py-3 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface outline-none focus:border-[#583cb4]';
+  const labelCls = 'block mb-1.5 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface';
+
+  return (
+    <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+      <div className="w-full max-w-lg my-auto p-6 rounded-3xl bg-white dark:bg-[#1e1e2e] shadow-2xl">
+        <div className="text-center mb-5">
+          <div className="text-4xl mb-2">👋</div>
+          <h2 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">به نظم‌یار خوش آمدی!</h2>
+          <p className="text-sm mt-1 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            قبل از شروع، چند سؤال کوتاه تا برنامه رو برای خودت شخصی‌سازی کنیم.
+          </p>
+        </div>
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            saveProfile({
+              ...profile,
+              name: name.trim() || profile.name,
+              interests: interests.trim(),
+              dislikes: dislikes.trim(),
+              assistantName: assistantName.trim() || 'آریا',
+              onboarded: true,
+            });
+          }}
+        >
+          <div>
+            <label className={labelCls} htmlFor="ob-name">اسم و فامیلت چیه؟</label>
+            <input id="ob-name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="مثلاً اشا کیقبادی" autoFocus />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="ob-interests">به چه چیزهایی علاقه داری؟</label>
+            <input id="ob-interests" className={inputCls} value={interests} onChange={(e) => setInterests(e.target.value)} placeholder="مثلاً ورزش، کتاب، برنامه‌نویسی، موسیقی" />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="ob-dislikes">چه کاری رو دوست نداری؟</label>
+            <input id="ob-dislikes" className={inputCls} value={dislikes} onChange={(e) => setDislikes(e.target.value)} placeholder="مثلاً کارهای اداری، صبح زود بیدار شدن" />
+          </div>
+          <div>
+            <label className={labelCls} htmlFor="ob-assistant">اسم دستیارت توی سایت چی باشه؟</label>
+            <input id="ob-assistant" className={inputCls} value={assistantName} onChange={(e) => setAssistantName(e.target.value)} placeholder="آریا" />
+          </div>
+          <button type="submit" className="w-full py-3.5 rounded-full bg-[#583cb4] text-white font-label text-label-lg shadow-lg hover:bg-[#4a3199] transition-colors">
+            شروع کنیم 🚀
+          </button>
+          <button
+            type="button"
+            onClick={() => saveProfile({ ...profile, onboarded: true })}
+            className="w-full py-2 text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:underline"
+          >
+            بعداً جواب می‌دم
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 function AppShell() {
   const { activePage, toastMessage } = useApp();
 
@@ -119,6 +189,7 @@ function AppShell() {
 
       <TaskModal />
       <InstallButton />
+      <OnboardingModal />
 
       {toastMessage && (
         <div

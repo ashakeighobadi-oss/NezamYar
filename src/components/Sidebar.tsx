@@ -15,7 +15,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'matrix', label: 'ماتریس آیزنهاور', icon: 'grid_view' },
   { id: 'planner', label: 'برنامه روزانه', icon: 'view_timeline' },
   { id: 'calendar', label: 'تقویم', icon: 'calendar_month' },
-  { id: 'assistant', label: 'دستیار هوشمند آریا', icon: 'auto_awesome', accent: 'purple' },
+  { id: 'assistant', label: 'دستیار هوشمند', icon: 'auto_awesome', accent: 'purple' },
   { id: 'habits', label: 'عادت‌ها', icon: 'check_circle' },
   { id: 'reports', label: 'گزارش‌ها', icon: 'bar_chart' },
   { id: 'settings', label: 'تنظیمات', icon: 'settings' },
@@ -126,7 +126,7 @@ export function Sidebar() {
                         : ''
                     }`}
                   />
-                  {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                  {!sidebarCollapsed && <span className="truncate">{item.id === 'assistant' ? `دستیار هوشمند ${profile.assistantName || 'آریا'}` : item.label}</span>}
                 </button>
               );
             })}
@@ -225,7 +225,7 @@ export function Sidebar() {
                             : ''
                         }`}
                       />
-                      <span>{item.label}</span>
+                      <span>{item.id === 'assistant' ? `دستیار هوشمند ${profile.assistantName || 'آریا'}` : item.label}</span>
                     </button>
                   );
                 })}

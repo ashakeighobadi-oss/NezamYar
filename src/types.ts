@@ -42,6 +42,10 @@ export interface Habit {
 export interface Profile {
   name: string;
   role: string;
+  interests?: string;
+  dislikes?: string;
+  assistantName?: string;
+  onboarded?: boolean;
 }
 
 export interface NotificationPrefs {

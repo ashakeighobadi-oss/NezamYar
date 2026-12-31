@@ -30,6 +30,10 @@ const NOTIFS_KEY = 'nezamyar_notifications';
 const DEFAULT_PROFILE: Profile = {
   name: 'کاربر نظم‌یار',
   role: 'برنامه‌ریز شخصی',
+  interests: '',
+  dislikes: '',
+  assistantName: 'آریا',
+  onboarded: false,
 };
 
 const DEFAULT_NOTIFS: NotificationPrefs = {
@@ -249,12 +253,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const saveProfile = useCallback(
     (next: Profile) => {
-      const cleaned: Profile = {
-        name: next.name.trim() || DEFAULT_PROFILE.name,
-        role: next.role.trim() || DEFAULT_PROFILE.role,
-      };
-      setProfile(cleaned);
-      writeStorage(PROFILE_KEY, cleaned);
+      setProfile((prev) => {
+        const cleaned: Profile = {
+          ...prev,
+          ...next,
+          name: next.name.trim() || DEFAULT_PROFILE.name,
+          role: next.role.trim() || DEFAULT_PROFILE.role,
+          assistantName: next.assistantName?.trim() || prev.assistantName || 'آریا',
+        };
+        writeStorage(PROFILE_KEY, cleaned);
+        return cleaned;
+      });
       showToast('اطلاعات پروفایل با موفقیت ذخیره شد.');
     },
     [showToast]

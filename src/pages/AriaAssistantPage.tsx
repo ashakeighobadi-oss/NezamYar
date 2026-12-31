@@ -115,7 +115,7 @@ export function AriaAssistantPage() {
   return (
     <>
       <Header
-        title="دستیار هوشمند آریا"
+        title={`دستیار هوشمند ${profile.assistantName || 'آریا'}`}
         subtitle="آماده برای برنامه‌ریزی و اولویت‌بندی کارهای شما"
         subtitleClassName="text-light-turquoise dark:text-dark-turquoise"
         leadingIcon={
@@ -156,7 +156,7 @@ export function AriaAssistantPage() {
             </div>
             <div className="p-gutter-md rounded-lg rounded-tr-sm bg-light-surface-container-low dark:bg-dark-surface-container flex flex-col gap-2">
               <span className="font-label text-label-md text-light-purple dark:text-dark-purple">
-                آریا · دستیار هوشمند
+                {profile.assistantName || 'آریا'} · دستیار هوشمند
               </span>
               <p className="font-body text-body-md leading-relaxed text-light-on-surface dark:text-dark-on-surface">
                 {welcomeMessage}
@@ -178,7 +178,7 @@ export function AriaAssistantPage() {
                 </div>
                 <div className="p-gutter-md rounded-lg rounded-tr-sm bg-light-surface-container-low dark:bg-dark-surface-container flex flex-col gap-2">
                   <span className="font-label text-label-md text-light-purple dark:text-dark-purple">
-                    آریا · دستیار هوشمند
+                    {profile.assistantName || 'آریا'} · دستیار هوشمند
                   </span>
                   <p className="font-body text-body-md leading-relaxed text-light-on-surface dark:text-dark-on-surface">
                     {msg.text}
@@ -199,7 +199,7 @@ export function AriaAssistantPage() {
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="پیام خود را به فارسی برای آریا بنویسید..."
+            placeholder={`پیام خود را به فارسی برای ${profile.assistantName || 'آریا'} بنویسید...`}
             className="flex-1 px-3 py-2 bg-transparent border-0 focus:outline-none focus:ring-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 dark:placeholder:text-dark-on-surface-variant/70"
           />
           <button

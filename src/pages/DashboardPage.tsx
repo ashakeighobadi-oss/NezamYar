@@ -14,7 +14,7 @@ function getFormattedClock(): string {
 }
 
 export function DashboardPage() {
-  const { tasks, openTaskModal, setActivePage, toggleTask } = useApp();
+  const { tasks, openTaskModal, setActivePage, toggleTask, profile } = useApp();
   const [clock, setClock] = useState(getFormattedClock);
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export function DashboardPage() {
               </span>
             </div>
             <h2 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
-              سلام، خوش آمدی!
+              {profile.name && profile.name !== 'کاربر نظم‌یار' ? `سلام ${profile.name.trim().split(/\s+/)[0]}، خوش آمدی!` : 'سلام، خوش آمدی!'}
             </h2>
             <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
               {total === 0
@@ -86,7 +86,7 @@ export function DashboardPage() {
               className="inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md bg-light-purple-container dark:bg-dark-purple-container text-light-on-purple-container dark:text-dark-on-purple-container font-label text-label-lg hover:opacity-90 transition-opacity active:scale-[0.98] whitespace-nowrap shrink-0"
             >
               <Icon name="auto_awesome" className="text-[20px]" />
-              <span>مشورت با آریا</span>
+              <span>مشورت با {profile.assistantName || 'آریا'}</span>
             </button>
             <button
               type="button"
