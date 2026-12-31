@@ -237,6 +237,52 @@ function UpdateNewsModal() {
   );
 }
 
+
+function HabitsLock() {
+  const [code, setCode] = useState('');
+  const [error, setError] = useState(false);
+  const [, setTick] = useState(0);
+  const unlocked = (() => { try { return localStorage.getItem('nezamyar_vip') === '1'; } catch { return false; } })();
+  if (unlocked) return <HabitsPage />;
+  const tryUnlock = () => {
+    const normalized = code.trim().toLowerCase().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/\s+/g, '');
+    if (normalized === 'asha123' || normalized === 'اشا123') {
+      try { localStorage.setItem('nezamyar_vip', '1'); } catch { /* ignore */ }
+      document.body.classList.add('vip-gold');
+      setTick((v) => v + 1);
+    } else {
+      setError(true);
+    }
+  };
+  return (
+    <main className="flex-1 flex items-center justify-center p-gutter-lg">
+      <section className="w-full max-w-md rounded-2xl bg-white dark:bg-dark-surface-container p-6 shadow-xl text-center page-enter">
+        <div className="text-6xl mb-3">🔒</div>
+        <h2 className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">بخش عادت‌ها قفل است</h2>
+        <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-2">
+          کد دعوت رو داری؟ 🎁 کد رو وارد کن تا بخش عادت‌ها و حالت طلایی برات فعال بشه.
+        </p>
+        <input
+          type="text"
+          value={code}
+          onChange={(e) => { setCode(e.target.value); setError(false); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') tryUnlock(); }}
+          placeholder="کد دعوت رو وارد کن"
+          dir="ltr"
+          className="mt-4 w-full px-3.5 py-3 rounded-md bg-light-surface-container dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-amber-300 dark:border-amber-700 font-body text-body-md text-center tracking-widest focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        />
+        {error && <p className="font-body text-body-sm text-light-error dark:text-dark-error mt-2">این کد درست نیست؛ دوباره چک کن.</p>}
+        <button type="button" onClick={tryUnlock} className="mt-4 w-full py-3 rounded-xl bg-gradient-to-l from-amber-400 to-yellow-500 text-amber-950 font-label text-label-lg shadow hover:opacity-90 active:scale-[0.98] transition-all">
+          بازش کن 🎉
+        </button>
+        <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-3">
+          کد نداری؟ از اشا بگیرش!
+        </p>
+      </section>
+    </main>
+  );
+}
+
 function AppShell() {
   useEffect(() => {
     try {
@@ -289,7 +335,7 @@ function AppShell() {
       case 'assistant':
         return <AriaAssistantPage />;
       case 'habits':
-        return <HabitsPage />;
+        return <HabitsLock />;
       case 'reports':
         return <ReportsPage />;
       case 'settings':
