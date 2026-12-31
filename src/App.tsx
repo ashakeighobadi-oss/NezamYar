@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Icon } from './components/Icon';
 import { Sidebar } from './components/Sidebar';
 import { TaskModal } from './components/TaskModal';
@@ -10,6 +11,42 @@ import { HabitsPage } from './pages/HabitsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { AppProvider, useApp } from './store/AppContext';
+
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: string }>;
+}
+
+function InstallButton() {
+  const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setDeferred(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  if (!deferred) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        await deferred.prompt();
+        await deferred.userChoice;
+        setDeferred(null);
+      }}
+      className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-full bg-[#583cb4] text-white font-label text-label-md flex items-center gap-2 shadow-lg hover:bg-[#4a3199] transition-colors"
+    >
+      <Icon name="download" className="text-[20px]" />
+      <span>نصب برنامه روی کامپیوتر</span>
+    </button>
+  );
+}
 
 function AppShell() {
   const { activePage, toastMessage } = useApp();
@@ -44,6 +81,7 @@ function AppShell() {
       </div>
 
       <TaskModal />
+      <InstallButton />
 
       {toastMessage && (
         <div

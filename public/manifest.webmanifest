@@ -1,0 +1,20 @@
+{
+  "name": "نظم‌یار — برنامه‌ریز هوشمند",
+  "short_name": "نظم‌یار",
+  "description": "برنامه‌ریز هوشمند فارسی با ماتریس آیزنهاور، برنامه روزانه، تقویم شمسی، ردیاب عادت‌ها و دستیار آریا.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#26205c",
+  "theme_color": "#583cb4",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
