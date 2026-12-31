@@ -195,6 +195,36 @@ function OnboardingModal() {
 function AppShell() {
   const { activePage, toastMessage } = useApp();
 
+  // 3D tilt: cards lean toward the cursor (desktop pointers only).
+  useEffect(() => {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    let raf = 0;
+    let current: HTMLElement | null = null;
+    const reset = () => {
+      if (current) { current.style.transform = ''; current = null; }
+    };
+    const onMove = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>('main section, main article');
+      if (el !== current) { reset(); current = el; }
+      if (!el) return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(1100px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-3px)`;
+      });
+    };
+    document.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerleave', reset);
+    return () => {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerleave', reset);
+      cancelAnimationFrame(raf);
+      reset();
+    };
+  }, [activePage]);
+
   const renderPage = () => {
     switch (activePage) {
       case 'dashboard':

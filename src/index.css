@@ -281,3 +281,60 @@
 * { scrollbar-width: thin; scrollbar-color: rgba(88,60,180,0.45) transparent; }
 button, a { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid #583cb4; outline-offset: 2px; }
+
+/* ===== 3D look ===== */
+body {
+  background-image:
+    radial-gradient(900px 500px at 85% -10%, rgba(88, 60, 180, 0.16), transparent 60%),
+    radial-gradient(700px 420px at 0% 110%, rgba(82, 219, 203, 0.12), transparent 60%);
+  background-attachment: fixed;
+}
+main { perspective: 1400px; }
+main section, main article {
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow:
+    0 1px 2px rgba(38, 32, 92, 0.08),
+    0 10px 24px -8px rgba(38, 32, 92, 0.22),
+    0 28px 48px -24px rgba(38, 32, 92, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  will-change: transform;
+}
+.dark main section, .dark main article {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 12px 28px -8px rgba(0, 0, 0, 0.55),
+    0 32px 56px -24px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+@media (hover: hover) and (pointer: fine) {
+  main section:hover, main article:hover {
+    box-shadow:
+      0 2px 4px rgba(38, 32, 92, 0.1),
+      0 18px 36px -10px rgba(88, 60, 180, 0.35),
+      0 42px 72px -28px rgba(38, 32, 92, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+}
+aside {
+  box-shadow: -12px 0 32px -18px rgba(38, 32, 92, 0.35), inset 1px 0 0 rgba(255,255,255,0.4);
+}
+header {
+  box-shadow: 0 10px 28px -18px rgba(38, 32, 92, 0.45), inset 0 1px 0 rgba(255,255,255,0.5);
+}
+button {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+@media (hover: hover) {
+  button:hover { transform: translateY(-1px); }
+}
+button:active { transform: translateY(1px) scale(0.98); }
+nav[aria-label="منوی پایین گوشی"] {
+  box-shadow: 0 -12px 32px -16px rgba(38, 32, 92, 0.5), inset 0 1px 0 rgba(255,255,255,0.55);
+}
+input, select, textarea {
+  box-shadow: inset 0 2px 5px rgba(38, 32, 92, 0.1), 0 1px 0 rgba(255,255,255,0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  main section, main article, button { transition: none; }
+}
