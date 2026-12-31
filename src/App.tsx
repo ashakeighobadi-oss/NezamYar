@@ -20,6 +20,10 @@ interface BeforeInstallPromptEvent extends Event {
 
 function InstallButton() {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
+  const [showHelp, setShowHelp] = useState(false);
+  const [installed] = useState(
+    () => window.matchMedia('(display-mode: standalone)').matches,
+  );
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -30,21 +34,35 @@ function InstallButton() {
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
-  if (!deferred) return null;
+  if (installed) return null;
 
   return (
-    <button
-      type="button"
-      onClick={async () => {
-        await deferred.prompt();
-        await deferred.userChoice;
-        setDeferred(null);
-      }}
-      className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-full bg-[#583cb4] text-white font-label text-label-md flex items-center gap-2 shadow-lg hover:bg-[#4a3199] transition-colors"
-    >
-      <Icon name="download" className="text-[20px]" />
-      <span>نصب برنامه روی کامپیوتر</span>
-    </button>
+    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2">
+      {showHelp && (
+        <div className="max-w-xs p-4 rounded-2xl bg-white dark:bg-[#1e1e2e] text-light-on-surface dark:text-dark-on-surface shadow-xl text-sm leading-7">
+          <p className="font-bold mb-1">نصب نظم‌یار روی کامپیوتر</p>
+          <p>در کروم: منوی ⋮ بالا سمت راست ← «ذخیره و اشتراک‌گذاری» ← «نصب صفحه به‌عنوان برنامه».</p>
+          <p>در اج: منوی ⋯ ← «برنامه‌ها» ← «نصب این سایت به‌عنوان برنامه».</p>
+          <p>بعد از نصب، آیکون نظم‌یار روی دسکتاپ می‌آید و مستقیم بازش می‌کنی.</p>
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={async () => {
+          if (deferred) {
+            await deferred.prompt();
+            await deferred.userChoice;
+            setDeferred(null);
+          } else {
+            setShowHelp((v) => !v);
+          }
+        }}
+        className="px-4 py-3 rounded-full bg-[#583cb4] text-white font-label text-label-md flex items-center gap-2 shadow-lg hover:bg-[#4a3199] transition-colors"
+      >
+        <Icon name="download" className="text-[20px]" />
+        <span>نصب برنامه روی کامپیوتر</span>
+      </button>
+    </div>
   );
 }
 
