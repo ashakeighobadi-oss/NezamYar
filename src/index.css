@@ -422,3 +422,9 @@ html.dark body.vip-gold main section, html.dark body.vip-gold main article {
 html.dark body.vip-gold h1, html.dark body.vip-gold h2 {
   color: #ffd968;
 }
+
+
+/* ===== Wallpaper picker ===== */
+body.has-wallpaper > #root > div { background-color: transparent !important; }
+body.has-wallpaper aside, body.has-wallpaper header { background-color: rgba(255,255,255,0.55) !important; backdrop-filter: blur(14px); }
+.dark body.has-wallpaper aside, .dark body.has-wallpaper header, body.has-wallpaper .dark aside { background-color: rgba(20,18,40,0.55) !important; }

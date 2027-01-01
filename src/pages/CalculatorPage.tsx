@@ -15,6 +15,7 @@ export function applyWallpaper(id: string) {
   document.body.style.backgroundImage = wp?.css ?? '';
   document.body.style.backgroundAttachment = 'fixed';
   document.body.style.backgroundSize = 'cover';
+  document.body.classList.toggle('has-wallpaper', Boolean(wp?.css));
 }
 
 const KEYS = ['C', '⌫', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '±', '0', '.', '='];
