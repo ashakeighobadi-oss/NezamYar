@@ -10,6 +10,7 @@ import { EisenhowerMatrixPage } from './pages/EisenhowerMatrixPage';
 import { HabitsPage } from './pages/HabitsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { MusicPage } from './pages/MusicPage';
 import { AppProvider, useApp } from './store/AppContext';
 
 
@@ -400,6 +401,8 @@ function AppShell() {
         return <HabitsLock />;
       case 'reports':
         return <ReportsPage />;
+      case 'music':
+        return <MusicPage />;
       case 'settings':
         return <SettingsPage />;
     }

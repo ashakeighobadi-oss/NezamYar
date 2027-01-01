@@ -6,6 +6,7 @@ export type PageId =
   | 'assistant'
   | 'habits'
   | 'reports'
+  | 'music'
   | 'settings';
 
 export type Quadrant = 'q1' | 'q2' | 'q3' | 'q4';

@@ -18,6 +18,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'assistant', label: 'دستیار هوشمند', icon: 'auto_awesome', accent: 'purple' },
   { id: 'habits', label: 'عادت‌ها', icon: 'check_circle' },
   { id: 'reports', label: 'گزارش‌ها', icon: 'bar_chart' },
+  { id: 'music', label: 'موسیقی آرامش', icon: 'music_note' },
   { id: 'settings', label: 'تنظیمات', icon: 'settings' },
 ];
 
@@ -306,7 +307,7 @@ export function Sidebar() {
             type="button"
             onClick={() => setMobileMenuOpen(true)}
             className={`relative flex flex-col items-center gap-0.5 py-2 font-label text-label-sm transition-colors ${
-              ['assistant', 'habits', 'reports', 'settings'].includes(activePage)
+              ['assistant', 'habits', 'reports', 'music', 'settings'].includes(activePage)
                 ? 'text-light-primary dark:text-dark-primary'
                 : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
             }`}
