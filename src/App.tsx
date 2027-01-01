@@ -283,6 +283,66 @@ function HabitsLock() {
   );
 }
 
+
+function WelcomeIntro() {
+  const [open, setOpen] = useState(() => {
+    try { return localStorage.getItem('nezamyar_intro_seen_v1') !== '1'; } catch { return false; }
+  });
+  if (!open) return null;
+  const start = () => {
+    try { localStorage.setItem('nezamyar_intro_seen_v1', '1'); } catch { /* ignore */ }
+    setOpen(false);
+  };
+  const features = [
+    '📋 ماتریس آیزنهاور: کارهات رو بر اساس مهم و فوری بودن بچین',
+    '🗓️ تقویم شمسی واقعی و برنامه روزانه',
+    '✅ پیگیری عادت‌ها (با کد دعوت باز می‌شه)',
+    '📊 گزارش پیشرفت و نمودار واقعی',
+    '🤖 دستیار هوشمند با اسم دلخواه خودت',
+    '📱 قابل نصب روی گوشی و کامپیوتر، حتی آفلاین',
+  ];
+  const updates = [
+    'ظاهر سه‌بعدی کامل سایت و منوها',
+    'کد جایزه و حالت طلایی برای دارندگان کد',
+    'قفل بخش عادت‌ها با کد دعوت',
+    'منوی پایین گوشی و نشان تعداد کارها',
+    'پشتیبان‌گیری و بازیابی اطلاعات',
+    'رفع باگ تاریخ ثابت، تقویم، ریست عادت‌ها و نمودار ساختگی',
+    'آپدیت خودکار سایت، بدون نیاز به رفرش دستی',
+  ];
+  return (
+    <div className="fixed inset-0 z-[80] overflow-y-auto bg-gradient-to-b from-indigo-950 via-violet-800 to-teal-700 text-white" role="dialog" aria-modal="true" aria-label="خوش آمدی به نظم‌یار">
+      <div className="min-h-full flex flex-col items-center justify-center px-5 py-10 max-w-lg mx-auto text-center page-enter">
+        <div className="w-20 h-20 rounded-3xl bg-white shadow-2xl flex items-center justify-center text-5xl mb-4">✓</div>
+        <h1 className="font-headline text-5xl font-black drop-shadow">نظم‌یار</h1>
+        <p className="font-title text-title-lg text-amber-300 mt-2">تا هیچ‌وقت عقب نمونی 🚀</p>
+        <p className="font-body text-body-md text-indigo-100 mt-3">
+          برنامه‌ریز هوشمند فارسی؛ کارهات، عادت‌هات و برنامه روزانه‌ت رو یه جا مرتب کن.
+        </p>
+        <p className="font-label text-label-lg mt-4 px-4 py-2 rounded-full bg-white/15 backdrop-blur">
+          سازنده: اشا کیقبادی 👑 دستیارش: میوز
+        </p>
+        <section className="w-full mt-6 rounded-2xl bg-white/10 backdrop-blur p-4 text-right shadow-xl">
+          <h2 className="font-title text-title-md text-emerald-300">این سایت چه کارهایی می‌کنه؟</h2>
+          <ul className="mt-2 flex flex-col gap-1.5">
+            {features.map((f) => <li key={f} className="font-body text-body-md">{f}</li>)}
+          </ul>
+        </section>
+        <section className="w-full mt-4 rounded-2xl bg-white/10 backdrop-blur p-4 text-right shadow-xl">
+          <h2 className="font-title text-title-md text-amber-300">✨ همه آپدیت‌های سایت</h2>
+          <ul className="mt-2 flex flex-col gap-1.5">
+            {updates.map((u) => <li key={u} className="font-body text-body-md">• {u}</li>)}
+          </ul>
+        </section>
+        <button type="button" onClick={start} className="mt-7 w-full py-4 rounded-2xl bg-gradient-to-l from-amber-400 to-yellow-500 text-amber-950 font-headline text-title-lg shadow-2xl hover:opacity-90 active:scale-[0.98] transition-all">
+          شروع کن 🎉
+        </button>
+        <p className="font-body text-body-sm text-indigo-200 mt-3">نسخه جدید • اطلاعاتت فقط روی دستگاه خودت ذخیره می‌شه</p>
+      </div>
+    </div>
+  );
+}
+
 function AppShell() {
   useEffect(() => {
     try {
@@ -355,6 +415,7 @@ function AppShell() {
       <InstallButton />
       <OnboardingModal />
       <UpdateNewsModal />
+      <WelcomeIntro />
 
       {toastMessage && (
         <div
