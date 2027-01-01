@@ -20,6 +20,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'reports', label: 'گزارش‌ها', icon: 'bar_chart' },
   { id: 'focus', label: 'تایمر تمرکز', icon: 'timer' },
   { id: 'music', label: 'موسیقی آرامش', icon: 'music_note' },
+  { id: 'support', label: 'پشتیبانی', icon: 'support_agent' },
   { id: 'settings', label: 'تنظیمات', icon: 'settings' },
 ];
 
@@ -308,7 +309,7 @@ export function Sidebar() {
             type="button"
             onClick={() => setMobileMenuOpen(true)}
             className={`relative flex flex-col items-center gap-0.5 py-2 font-label text-label-sm transition-colors ${
-              ['assistant', 'habits', 'reports', 'focus', 'music', 'settings'].includes(activePage)
+              ['assistant', 'habits', 'reports', 'focus', 'music', 'support', 'settings'].includes(activePage)
                 ? 'text-light-primary dark:text-dark-primary'
                 : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
             }`}

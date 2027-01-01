@@ -12,6 +12,7 @@ import { ReportsPage } from './pages/ReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { MusicPage } from './pages/MusicPage';
 import { FocusPage } from './pages/FocusPage';
+import { SupportPage } from './pages/SupportPage';
 import { AppProvider, useApp } from './store/AppContext';
 
 
@@ -433,6 +434,8 @@ function AppShell() {
         return <FocusPage />;
       case 'music':
         return <MusicPage />;
+      case 'support':
+        return <SupportPage />;
       case 'settings':
         return <SettingsPage />;
     }

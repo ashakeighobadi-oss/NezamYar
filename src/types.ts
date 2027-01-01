@@ -8,6 +8,7 @@ export type PageId =
   | 'reports'
   | 'focus'
   | 'music'
+  | 'support'
   | 'settings';
 
 export type Quadrant = 'q1' | 'q2' | 'q3' | 'q4';
