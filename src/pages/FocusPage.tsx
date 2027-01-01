@@ -6,10 +6,24 @@ const MODES = [
   { id: 'long', label: 'استراحت بلند 🌿', minutes: 15 },
 ] as const;
 
+type SavedTimer = { modeId: string; endAt: number | null; secondsLeft: number };
+
+function loadSaved(): SavedTimer | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem('nezamyar_timer') ?? 'null');
+    return raw && typeof raw.secondsLeft === 'number' ? raw : null;
+  } catch { return null; }
+}
+
 export function FocusPage() {
-  const [mode, setMode] = useState<(typeof MODES)[number]>(MODES[0]);
-  const [secondsLeft, setSecondsLeft] = useState(MODES[0].minutes * 60);
-  const [running, setRunning] = useState(false);
+  const saved = loadSaved();
+  const [mode, setMode] = useState<(typeof MODES)[number]>(() => MODES.find((m) => m.id === saved?.modeId) ?? MODES[0]);
+  const [secondsLeft, setSecondsLeft] = useState(() => {
+    if (!saved) return MODES[0].minutes * 60;
+    if (saved.endAt) return Math.max(0, Math.round((saved.endAt - Date.now()) / 1000));
+    return saved.secondsLeft;
+  });
+  const [running, setRunning] = useState(() => Boolean(saved?.endAt && saved.endAt > Date.now()));
   const [doneToday, setDoneToday] = useState(() => {
     try {
       const raw = JSON.parse(localStorage.getItem('nezamyar_focus') ?? '{}');
@@ -19,9 +33,25 @@ export function FocusPage() {
   const audioRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
+    try {
+      localStorage.setItem('nezamyar_timer', JSON.stringify({
+        modeId: mode.id,
+        endAt: running ? Date.now() + secondsLeft * 1000 : null,
+        secondsLeft,
+      }));
+    } catch { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, mode]);
+
+  useEffect(() => {
     if (!running) return;
-    const timer = window.setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000);
-    return () => window.clearInterval(timer);
+    const endAt = Date.now() + secondsLeft * 1000;
+    const tick = () => setSecondsLeft(Math.max(0, Math.round((endAt - Date.now()) / 1000)));
+    const timer = window.setInterval(tick, 500);
+    const onVisible = () => { if (!document.hidden) tick(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running]);
 
   useEffect(() => {
