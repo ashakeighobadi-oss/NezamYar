@@ -13,6 +13,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { MusicPage } from './pages/MusicPage';
 import { FocusPage } from './pages/FocusPage';
 import { SupportPage } from './pages/SupportPage';
+import { AdminPage } from './pages/AdminPage';
 import { AppProvider, useApp } from './store/AppContext';
 
 
@@ -378,6 +379,15 @@ function AppShell() {
 
   useEffect(() => {
     try {
+      const raw = JSON.parse(localStorage.getItem('nezamyar_logs') ?? '[]');
+      const logs = Array.isArray(raw) ? raw : [];
+      logs.push({ time: new Date().toLocaleString('fa-IR'), text: `ورود به بخش «${activePage}»` });
+      localStorage.setItem('nezamyar_logs', JSON.stringify(logs.slice(-100)));
+    } catch { /* ignore */ }
+  }, [activePage]);
+
+  useEffect(() => {
+    try {
       const vip = localStorage.getItem('nezamyar_vip') === '1';
       document.body.classList.toggle('vip-gold', vip && activePage === 'habits');
     } catch { /* ignore */ }
@@ -436,6 +446,8 @@ function AppShell() {
         return <MusicPage />;
       case 'support':
         return <SupportPage />;
+      case 'admin':
+        return <AdminPage />;
       case 'settings':
         return <SettingsPage />;
     }

@@ -9,6 +9,7 @@ export type PageId =
   | 'focus'
   | 'music'
   | 'support'
+  | 'admin'
   | 'settings';
 
 export type Quadrant = 'q1' | 'q2' | 'q3' | 'q4';
