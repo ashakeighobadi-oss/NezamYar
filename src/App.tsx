@@ -350,6 +350,7 @@ function WelcomeIntro() {
 
 function VisitorCount() {
   const [count, setCount] = useState<number | null>(null);
+  const [online, setOnline] = useState<number | null>(null);
   useEffect(() => {
     const today = new Date().toDateString();
     let counted = false;
@@ -367,10 +368,44 @@ function VisitorCount() {
       })
       .catch(() => {});
   }, []);
-  if (count === null) return null;
+  useEffect(() => {
+    const bucket = (offsetMin: number) => {
+      const d = new Date(Date.now() - offsetMin * 60000);
+      return `online-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+    };
+    const beat = async () => {
+      try {
+        const cur = bucket(0);
+        let last = '';
+        try { last = sessionStorage.getItem('nezamyar_online_bucket') ?? ''; } catch { /* ignore */ }
+        if (last !== cur) {
+          await fetch(`https://abacus.jasoncameron.dev/hit/nezamyar-asha/${cur}`).catch(() => {});
+          try { sessionStorage.setItem('nezamyar_online_bucket', cur); } catch { /* ignore */ }
+        }
+        const [a, b] = await Promise.all([
+          fetch(`https://abacus.jasoncameron.dev/get/nezamyar-asha/${bucket(0)}`).then((r) => r.json()).catch(() => null),
+          fetch(`https://abacus.jasoncameron.dev/get/nezamyar-asha/${bucket(1)}`).then((r) => r.json()).catch(() => null),
+        ]);
+        const vals = [a?.value, b?.value].filter((v) => typeof v === 'number') as number[];
+        setOnline(Math.max(1, ...vals));
+      } catch { /* ignore */ }
+    };
+    beat();
+    const t = setInterval(beat, 20000);
+    return () => clearInterval(t);
+  }, []);
+  if (count === null && online === null) return null;
+  const offline = count !== null && online !== null ? Math.max(0, count - online) : null;
   return (
-    <div className="fixed bottom-24 lg:bottom-5 left-4 z-40 rounded-full bg-black/55 text-white text-xs px-3 py-1.5 backdrop-blur shadow" dir="rtl">
-      👥 تا حالا {count.toLocaleString('fa-IR')} نفر از نظم‌یار استفاده کردن
+    <div className="fixed bottom-24 lg:bottom-5 left-4 z-40 rounded-2xl bg-black/55 text-white text-xs px-3 py-2 backdrop-blur shadow leading-5" dir="rtl">
+      {count !== null && <div>👥 تا حالا {count.toLocaleString('fa-IR')} نفر از نظم‌یار استفاده کردن</div>}
+      {online !== null && (
+        <div>
+          <span className="inline-block w-2 h-2 rounded-full bg-green-400 ml-1 align-middle" />
+          آنلاین: {online.toLocaleString('fa-IR')} نفر
+          {offline !== null && <> • آفلاین/رفته: {offline.toLocaleString('fa-IR')} نفر</>}
+        </div>
+      )}
     </div>
   );
 }
