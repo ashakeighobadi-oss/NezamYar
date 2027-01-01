@@ -11,6 +11,7 @@ import { HabitsPage } from './pages/HabitsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { MusicPage } from './pages/MusicPage';
+import { FocusPage } from './pages/FocusPage';
 import { AppProvider, useApp } from './store/AppContext';
 
 
@@ -428,6 +429,8 @@ function AppShell() {
         return <HabitsLock />;
       case 'reports':
         return <ReportsPage />;
+      case 'focus':
+        return <FocusPage />;
       case 'music':
         return <MusicPage />;
       case 'settings':

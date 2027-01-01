@@ -6,6 +6,7 @@ export type PageId =
   | 'assistant'
   | 'habits'
   | 'reports'
+  | 'focus'
   | 'music'
   | 'settings';
 
