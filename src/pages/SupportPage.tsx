@@ -9,12 +9,13 @@ export function SupportPage() {
   const [sent, setSent] = useState(false);
 
   const send = () => {
+    if (!message.trim()) { setSent(true); return; }
     const subject = encodeURIComponent('پیام پشتیبانی نظم‌یار');
     const bodyText = `سلام اشا،\n\n${message}\n\n— ${name || 'یک کاربر نظم‌یار'}`;
     const body = encodeURIComponent(bodyText);
     navigator.clipboard?.writeText(bodyText).catch(() => {});
     setSent(true);
-    window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${SUPPORT_EMAIL}&su=${subject}&body=${body}`, '_blank');
+    window.location.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${SUPPORT_EMAIL}&su=${subject}&body=${body}`;
   };
 
   return (
@@ -45,14 +46,13 @@ export function SupportPage() {
         <button
           type="button"
           onClick={send}
-          disabled={!message.trim()}
           className="mt-5 w-full py-3.5 rounded-2xl bg-gradient-to-l from-violet-600 to-teal-500 text-white font-label text-label-lg shadow-lg hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-40"
         >
           📩 بفرست برای اشا
         </button>
         {sent && (
           <p className="mt-4 text-center font-body text-body-sm text-teal-600 dark:text-teal-300">
-            ✅ جیمیل برات باز شد؛ فقط دکمه ارسال رو بزن. اگه باز نشد، متن پیامت کپی شده؛ به ایمیل زیر بفرستش.
+            {message.trim() ? '✅ داره جیمیل باز می‌شه؛ اونجا فقط دکمه ارسال رو بزن.' : '⚠️ اول مشکلت رو توی کادر بالا بنویس، بعد دکمه رو بزن.'}
           </p>
         )}
         <p className="mt-4 text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
