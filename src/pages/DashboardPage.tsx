@@ -6,6 +6,23 @@ import { TODAY_FULL_LABEL, TODAY_WEEKDAY_INDEX, toFa } from '../utils/persian';
 
 const CHART_DAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
 
+const DAILY_QUOTES = [
+  'امروز روز توئه؛ یه قدم کوچیک هم قدمه 🚀',
+  'تا هیچ‌وقت عقب نمونی، فقط امروز رو خوب شروع کن 💪',
+  'کار سخت رو اول انجام بده، بقیه روز راحت می‌شه 🎯',
+  'هر روز یه ذره بهتر از دیروز، یعنی برنده‌ای 🏆',
+  'تمرکز کن، نفس عمیق بکش، شروع کن 🌿',
+  'اشتباه کردن یعنی داری یاد می‌گیری، ادامه بده ✨',
+  'هدف بزرگ با قدم‌های کوچیک ساخته می‌شه 🪜',
+  'امروز هم می‌تونی؛ خودت رو دست‌کم نگیر 👑',
+  'نظم یعنی آزادی؛ برنامه‌ت رو بچین و رها شو 🕊️',
+  'بهترین وقت شروع، همین الانه ⏰',
+  'یه کار رو تموم کن، بعد برو سراغ بعدی ✅',
+  'تو از چیزی که فکر می‌کنی قوی‌تری 🔥',
+  'لبخند بزن و شروع کن؛ روز قشنگی در راهه ☀️',
+  'کوچیک شروع کن، بزرگ تموم کن 🌟',
+];
+
 function getFormattedClock(): string {
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, '0');
@@ -65,6 +82,10 @@ export function DashboardPage() {
       />
 
       <main className="flex-1 p-gutter-md lg:p-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <section className="rounded-2xl bg-gradient-to-l from-violet-600/90 to-teal-500/90 text-white px-5 py-4 shadow-lg flex items-center gap-3">
+          <span className="text-2xl">💬</span>
+          <p className="font-headline text-headline-sm">{DAILY_QUOTES[Math.floor(Date.now() / 86400000) % DAILY_QUOTES.length]}</p>
+        </section>
         {/* Welcome Banner */}
         <section className="rounded-lg bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-low/90 backdrop-blur-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/50 p-gutter-lg shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
           <div className="flex flex-col gap-1">
