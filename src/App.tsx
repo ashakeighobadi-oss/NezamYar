@@ -14,6 +14,7 @@ import { MusicPage } from './pages/MusicPage';
 import { FocusPage } from './pages/FocusPage';
 import { SupportPage } from './pages/SupportPage';
 import { AdminPage } from './pages/AdminPage';
+import { CalculatorPage, applyWallpaper } from './pages/CalculatorPage';
 import { AppProvider, useApp } from './store/AppContext';
 
 
@@ -378,6 +379,10 @@ function AppShell() {
   const { activePage, toastMessage } = useApp();
 
   useEffect(() => {
+    try { applyWallpaper(localStorage.getItem('nezamyar_wallpaper') ?? 'default'); } catch { /* ignore */ }
+  }, []);
+
+  useEffect(() => {
     try {
       const raw = JSON.parse(localStorage.getItem('nezamyar_logs') ?? '[]');
       const logs = Array.isArray(raw) ? raw : [];
@@ -448,6 +453,8 @@ function AppShell() {
         return <SupportPage />;
       case 'admin':
         return <AdminPage />;
+      case 'calculator':
+        return <CalculatorPage />;
       case 'settings':
         return <SettingsPage />;
     }
