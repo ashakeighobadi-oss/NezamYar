@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 interface Track {
   src: string;
   title: string;
@@ -44,6 +46,61 @@ const TRACKS: Track[] = [
   },
 ];
 
+function SuggestSong() {
+  const [name, setName] = useState('');
+  const [song, setSong] = useState('');
+  const [link, setLink] = useState('');
+  const [fileName, setFileName] = useState('');
+  const [warn, setWarn] = useState('');
+  const send = () => {
+    if (!song.trim() && !fileName && !link.trim()) {
+      setWarn('⚠️ اول اسم آهنگ رو بنویس یا فایل آهنگ رو انتخاب کن، بعد ارسال رو بزن.');
+      return;
+    }
+    setWarn('');
+    const body = [
+      'سلام اشا،',
+      '',
+      `من ${name.trim() || 'یک بازدیدکننده'} هستم و می‌خوام این آهنگ به بخش موسیقی آرامش نظم‌یار اضافه بشه:`,
+      '',
+      `🎵 اسم آهنگ: ${song.trim() || fileName}`,
+      link.trim() ? `🔗 لینک آهنگ: ${link.trim()}` : '',
+      fileName ? `📎 فایل آهنگ (${fileName}) رو به همین ایمیل پیوست می‌کنم.` : '',
+      '',
+      'اگه تأییدش کردی، لطفاً به سایت اضافه‌اش کن. ممنون!',
+    ].filter(Boolean).join('\n');
+    const url = `https://mail.google.com/mail/?view=cm&fs=1&to=ashakeighobadi@gmail.com&su=${encodeURIComponent('پیشنهاد آهنگ برای نظم‌یار')}&body=${encodeURIComponent(body)}`;
+    window.location.href = url;
+  };
+  const inputCls = 'w-full rounded-xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface dark:bg-dark-surface px-3 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface';
+  return (
+    <section className="mt-6 rounded-2xl bg-white dark:bg-dark-surface-container p-4 shadow-md border border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+      <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">🎤 آهنگ خودت رو پیشنهاد بده</h2>
+      <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
+        آهنگی داری که دوست داری توی سایت باشه؟ اسمش رو بنویس یا فایلش رو انتخاب کن و ارسال رو بزن؛ برای اشا ایمیل می‌شه و اگه تأییدش کنه به سایت اضافه می‌شه ✅
+      </p>
+      <div className="grid gap-3 mt-3 sm:grid-cols-2">
+        <input className={inputCls} placeholder="اسمت (اختیاری)" value={name} onChange={(e) => setName(e.target.value)} />
+        <input className={inputCls} placeholder="اسم آهنگ و خواننده" value={song} onChange={(e) => setSong(e.target.value)} />
+        <input className={inputCls} placeholder="لینک آهنگ (اگه داری)" dir="ltr" value={link} onChange={(e) => setLink(e.target.value)} />
+        <label className={inputCls + ' cursor-pointer text-center'}>
+          {fileName ? `🎵 ${fileName}` : '📁 انتخاب فایل آهنگ'}
+          <input type="file" accept="audio/*" className="hidden" onChange={(e) => setFileName(e.target.files?.[0]?.name ?? '')} />
+        </label>
+      </div>
+      {fileName && (
+        <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-2">
+          📎 وقتی صفحه ایمیل باز شد، فایل آهنگ رو با دکمه پیوست (📎) به ایمیل اضافه کن و بعد ارسال رو بزن.
+        </p>
+      )}
+      {warn && <p className="font-body text-body-sm mt-2">{warn}</p>}
+      <button onClick={send} className="mt-3 rounded-xl bg-light-primary dark:bg-dark-primary text-white px-5 py-2.5 font-label text-label-md shadow">
+        📩 ارسال برای اشا
+      </button>
+    </section>
+  );
+}
+
 export function MusicPage() {
   const pauseOthers = (current: HTMLAudioElement) => {
     document.querySelectorAll('audio').forEach((a) => { if (a !== current) a.pause(); });
@@ -76,6 +133,8 @@ export function MusicPage() {
           </section>
         ))}
       </div>
+
+      <SuggestSong />
 
       <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-5">
         اجراها از منابع آزاد (Wikimedia Commons و Kevin MacLeod / incompetech.com با مجوز Creative Commons) پخش می‌شن.
