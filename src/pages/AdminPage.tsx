@@ -1,9 +1,65 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../store/AppContext';
+import { CATEGORIES, loadCustomTracks, saveCustomTracks, loadHiddenTracks, saveHiddenTracks, type CustomTrack } from './MusicPage';
 
 const ADMIN_CODE = '9090';
 
 type LogEntry = { time: string; text: string };
+
+function MusicAdmin() {
+  const [custom, setCustom] = useState<CustomTrack[]>(loadCustomTracks);
+  const [hidden, setHidden] = useState<string[]>(loadHiddenTracks);
+  const [name, setName] = useState('');
+  const [link, setLink] = useState('');
+  const [cat, setCat] = useState(0);
+  const inputCls = 'w-full rounded-xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface dark:bg-dark-surface px-3 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface';
+  const add = () => {
+    if (!name.trim() || !link.trim()) { alert('اسم آهنگ و لینکش رو بنویس داش 🎵'); return; }
+    const next = [...custom, { src: link.trim(), title: name.trim(), artist: 'پیشنهاد ادمین', fa: name.trim(), emoji: '🎵', cat }];
+    setCustom(next); saveCustomTracks(next); setName(''); setLink('');
+    alert('آهنگ اضافه شد ✅ توی بخش موسیقی می‌بینیش');
+  };
+  const removeCustom = (src: string) => { const next = custom.filter((x) => x.src !== src); setCustom(next); saveCustomTracks(next); };
+  const hideBuiltin = (src: string) => { const next = [...hidden, src]; setHidden(next); saveHiddenTracks(next); };
+  return (
+    <section className="rounded-3xl bg-white dark:bg-dark-surface-container p-5 shadow-xl mb-5">
+      <h2 className="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface mb-4">🎵 مدیریت آهنگ‌ها</h2>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <input className={inputCls} placeholder="اسم آهنگ" value={name} onChange={(e) => setName(e.target.value)} />
+        <input className={inputCls} placeholder="لینک مستقیم آهنگ (mp3)" dir="ltr" value={link} onChange={(e) => setLink(e.target.value)} />
+        <select className={inputCls} value={cat} onChange={(e) => setCat(Number(e.target.value))}>
+          {CATEGORIES.map((c, i) => <option key={c.title} value={i}>{c.title}</option>)}
+        </select>
+      </div>
+      <button type="button" onClick={add} className="mt-3 px-4 py-2.5 rounded-xl bg-violet-600 text-white font-label text-label-md">➕ اضافه کردن آهنگ</button>
+      <div className="mt-5 space-y-4">
+        {CATEGORIES.map((c, ci) => (
+          <div key={c.title}>
+            <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-2">{c.title}</h3>
+            <ul className="space-y-2">
+              {c.tracks.filter((x) => !hidden.includes(x.src)).map((x) => (
+                <li key={x.src} className="flex items-center justify-between gap-3 rounded-xl bg-light-surface-container dark:bg-dark-surface px-3.5 py-2.5">
+                  <span className="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">{x.emoji} {x.fa}</span>
+                  <button type="button" onClick={() => { if (window.confirm('این آهنگ حذف بشه؟')) hideBuiltin(x.src); }} className="text-red-500 font-label text-label-md whitespace-nowrap">🗑️ حذف</button>
+                </li>
+              ))}
+              {custom.filter((x) => x.cat === ci).map((x) => (
+                <li key={x.src} className="flex items-center justify-between gap-3 rounded-xl bg-violet-50 dark:bg-dark-surface px-3.5 py-2.5">
+                  <span className="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">🎵 {x.fa} (اضافه‌شده توسط تو)</span>
+                  <button type="button" onClick={() => { if (window.confirm('این آهنگ حذف بشه؟')) removeCustom(x.src); }} className="text-red-500 font-label text-label-md whitespace-nowrap">🗑️ حذف</button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      {hidden.length > 0 && (
+        <button type="button" onClick={() => { setHidden([]); saveHiddenTracks([]); }} className="mt-4 px-4 py-2.5 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface">↩️ برگردوندن آهنگ‌های حذف‌شده</button>
+      )}
+      <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-3">آهنگ‌هایی که اینجا اضافه یا حذف می‌کنی روی همین دستگاه اعمال می‌شه؛ برای همه بازدیدکننده‌ها بگو تا من توی سایت منتشرش کنم.</p>
+    </section>
+  );
+}
 
 export function AdminPage() {
   const { tasks, habits, profile } = useApp();
@@ -114,6 +170,8 @@ export function AdminPage() {
           <button type="button" onClick={() => { if (window.confirm('همه اطلاعات سایت روی این دستگاه پاک بشه؟')) { keys.forEach((k) => localStorage.removeItem(k)); window.location.reload(); } }} className="px-4 py-2.5 rounded-xl border border-red-400 text-red-500 font-label text-label-md">🗑️ پاک کردن همه اطلاعات</button>
         </div>
       </section>
+
+      <MusicAdmin />
 
       <section className="rounded-3xl bg-white dark:bg-dark-surface-container p-5 shadow-xl">
         <h2 className="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface mb-4">📜 لاگ‌های سایت</h2>

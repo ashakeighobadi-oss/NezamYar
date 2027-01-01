@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-interface Track {
+export interface Track {
   src: string;
   title: string;
   artist: string;
@@ -60,11 +60,21 @@ const NORMAL_SONGS: Track[] = [
   { src: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wallpaper.mp3', title: 'Wallpaper', artist: 'Kevin MacLeod', fa: 'والپیپر — کوین مک‌لئود (خارجی)', emoji: '🎧' },
 ];
 
-const CATEGORIES: { title: string; desc: string; tracks: Track[] }[] = [
+export const CATEGORIES: { title: string; desc: string; tracks: Track[] }[] = [
   { title: '🌿 آرامش‌بخش ایرانی', desc: 'سنتور و موسیقی سنتی ایرانی برای آرامش', tracks: IRANIAN_RELAX },
   { title: '🌙 آرامش‌بخش خارجی', desc: 'معروف‌ترین قطعات آرام کلاسیک دنیا', tracks: FOREIGN_RELAX },
   { title: '🎤 آهنگ‌های معمولی', desc: 'آهنگ‌های ایرانی و خارجی برای گوش دادن روزانه', tracks: NORMAL_SONGS },
 ];
+
+export interface CustomTrack extends Track { cat: number }
+export function loadCustomTracks(): CustomTrack[] {
+  try { const v = JSON.parse(localStorage.getItem('nezamyar_custom_tracks') ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+export function saveCustomTracks(t: CustomTrack[]) { try { localStorage.setItem('nezamyar_custom_tracks', JSON.stringify(t)); } catch { /* ignore */ } }
+export function loadHiddenTracks(): string[] {
+  try { const v = JSON.parse(localStorage.getItem('nezamyar_hidden_tracks') ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+export function saveHiddenTracks(t: string[]) { try { localStorage.setItem('nezamyar_hidden_tracks', JSON.stringify(t)); } catch { /* ignore */ } }
 
 function SuggestSong() {
   const [name, setName] = useState('');
@@ -122,6 +132,8 @@ function SuggestSong() {
 }
 
 export function MusicPage() {
+  const [custom] = useState<CustomTrack[]>(loadCustomTracks);
+  const [hidden] = useState<string[]>(loadHiddenTracks);
   const pauseOthers = (current: HTMLAudioElement) => {
     document.querySelectorAll('audio').forEach((a) => { if (a !== current) a.pause(); });
   };
@@ -134,12 +146,12 @@ export function MusicPage() {
         </p>
       </header>
 
-      {CATEGORIES.map((cat) => (
+      {CATEGORIES.map((cat, catIdx) => (
         <div key={cat.title} className="mb-8">
           <h2 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">{cat.title}</h2>
           <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-3">{cat.desc}</p>
           <div className="grid gap-gutter-md sm:grid-cols-2">
-            {cat.tracks.map((track) => (
+            {[...cat.tracks, ...custom.filter((t) => t.cat === catIdx)].filter((t) => !hidden.includes(t.src)).map((track) => (
               <section
                 key={track.src}
                 className="rounded-2xl bg-white dark:bg-dark-surface-container p-4 shadow-md border border-light-outline-variant/40 dark:border-dark-outline-variant/40"
