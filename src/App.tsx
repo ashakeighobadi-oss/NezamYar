@@ -344,6 +344,32 @@ function WelcomeIntro() {
   );
 }
 
+function VisitorCount() {
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    const today = new Date().toDateString();
+    const counted = localStorage.getItem('nezamyar_counted_day') === today;
+    const url = counted
+      ? 'https://abacus.jasoncameron.dev/get/nezamyar-asha/visits'
+      : 'https://abacus.jasoncameron.dev/hit/nezamyar-asha/visits';
+    fetch(url)
+      .then((r) => r.json())
+      .then((d) => {
+        if (typeof d?.value === 'number') {
+          setCount(d.value);
+          localStorage.setItem('nezamyar_counted_day', today);
+        }
+      })
+      .catch(() => {});
+  }, []);
+  if (count === null) return null;
+  return (
+    <div className="fixed bottom-24 lg:bottom-5 left-4 z-40 rounded-full bg-black/55 text-white text-xs px-3 py-1.5 backdrop-blur shadow" dir="rtl">
+      👥 تا حالا {count.toLocaleString('fa-IR')} نفر از نظم‌یار استفاده کردن
+    </div>
+  );
+}
+
 function AppShell() {
   const { activePage, toastMessage } = useApp();
 
@@ -418,6 +444,7 @@ function AppShell() {
 
       <TaskModal />
       <InstallButton />
+      <VisitorCount />
       <OnboardingModal />
       <UpdateNewsModal />
       <WelcomeIntro />
