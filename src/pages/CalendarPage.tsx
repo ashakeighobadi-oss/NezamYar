@@ -139,7 +139,7 @@ export function CalendarPage() {
                   <button
                     key={d}
                     type="button"
-                    onClick={() => openTaskModal({ mode: 'create', quadrant: 'q2', day: d })}
+                    onClick={() => openTaskModal({ mode: 'create', quadrant: 'q2', day: d, month: viewMonthName, year: viewYearFa })}
                     className={`min-h-[82px] p-2 rounded-md border text-right flex flex-col justify-between transition-all active:scale-[0.98] ${
                       isToday
                         ? 'bg-light-navy-container/45 dark:bg-dark-navy-container/35 border-light-primary dark:border-dark-primary'
@@ -190,7 +190,7 @@ export function CalendarPage() {
                   <button
                     key={d}
                     type="button"
-                    onClick={() => openTaskModal({ mode: 'create', quadrant: 'q2', day: d })}
+                    onClick={() => openTaskModal({ mode: 'create', quadrant: 'q2', day: d, month: viewMonthName, year: viewYearFa })}
                     className={`p-3 rounded-md border min-h-[180px] text-right flex flex-col gap-2 transition-colors ${
                       isToday
                         ? 'border-light-primary dark:border-dark-primary bg-light-navy-container/30 dark:bg-dark-navy-container/25'

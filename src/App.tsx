@@ -196,7 +196,7 @@ function OnboardingModal() {
 
 function UpdateNewsModal() {
   const [open, setOpen] = useState(() => {
-    try { return localStorage.getItem('nezamyar_update_seen_v8') !== '1'; } catch { return false; }
+    try { if (localStorage.getItem('nezamyar_intro_seen_v1') !== '1') { localStorage.setItem('nezamyar_update_seen_v8', '1'); return false; } return localStorage.getItem('nezamyar_update_seen_v8') !== '1'; } catch { return false; }
   });
   if (!open) return null;
   const close = () => {
@@ -348,7 +348,8 @@ function VisitorCount() {
   const [count, setCount] = useState<number | null>(null);
   useEffect(() => {
     const today = new Date().toDateString();
-    const counted = localStorage.getItem('nezamyar_counted_day') === today;
+    let counted = false;
+    try { counted = localStorage.getItem('nezamyar_counted_day') === today; } catch { counted = true; }
     const url = counted
       ? 'https://abacus.jasoncameron.dev/get/nezamyar-asha/visits'
       : 'https://abacus.jasoncameron.dev/hit/nezamyar-asha/visits';
@@ -357,7 +358,7 @@ function VisitorCount() {
       .then((d) => {
         if (typeof d?.value === 'number') {
           setCount(d.value);
-          localStorage.setItem('nezamyar_counted_day', today);
+          try { localStorage.setItem('nezamyar_counted_day', today); } catch { /* ignore */ }
         }
       })
       .catch(() => {});
@@ -453,7 +454,7 @@ function AppShell() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-5 z-50 p-3.5 rounded-md bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-md flex items-center gap-2 shadow-lg modal-enter"
+          className="fixed bottom-24 lg:bottom-5 left-5 z-50 p-3.5 rounded-md bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-md flex items-center gap-2 shadow-lg modal-enter"
         >
           <Icon name="check_circle" className="text-[18px]" />
           <span>{toastMessage}</span>

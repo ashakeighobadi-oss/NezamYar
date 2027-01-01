@@ -45,6 +45,9 @@ const TRACKS: Track[] = [
 ];
 
 export function MusicPage() {
+  const pauseOthers = (current: HTMLAudioElement) => {
+    document.querySelectorAll('audio').forEach((a) => { if (a !== current) a.pause(); });
+  };
   return (
     <main className="flex-1 overflow-y-auto p-gutter-lg">
       <header className="mb-gutter-lg">
@@ -69,7 +72,7 @@ export function MusicPage() {
                 </p>
               </div>
             </div>
-            <audio controls preload="none" src={track.src} className="mt-3 w-full" aria-label={track.fa} />
+            <audio controls preload="none" src={track.src} className="mt-3 w-full" aria-label={track.fa} onPlay={(e) => pauseOthers(e.currentTarget)} />
           </section>
         ))}
       </div>

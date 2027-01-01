@@ -76,8 +76,8 @@ export function TaskModal() {
       setIsImportant(flags.isImportant);
       setIsUrgent(flags.isUrgent);
       setDay(taskModal.day ?? TODAY_DAY);
-      setMonth(TODAY_MONTH);
-      setYear(TODAY_YEAR);
+      setMonth(taskModal.month ?? TODAY_MONTH);
+      setYear(taskModal.year ?? TODAY_YEAR);
       setTime(toTimeInputValue(taskModal.time));
       setTimeBlock(taskModal.timeBlock ?? (flags.isUrgent ? 'morning' : 'afternoon'));
       setCategory('پروژه نظم‌یار');
@@ -95,13 +95,15 @@ export function TaskModal() {
     const cleanedTitle = title.trim();
     if (!cleanedTitle) return;
 
+    const yearNum = Number(year.replace(/[۰-۹]/g, (c) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)))) || TODAY_YEAR_NUM;
+    const safeDay = Math.min(day, daysInJalaliMonth(yearNum, Math.max(0, JALALI_MONTHS.indexOf(month as never))));
     const payload = {
       title: cleanedTitle,
       description: description.trim(),
       quadrant,
       priority: getPriorityForQuadrant(quadrant),
-      deadline: `${toFa(day)} ${month} ${year}`,
-      day,
+      deadline: `${toFa(safeDay)} ${month} ${year}`,
+      day: safeDay,
       month,
       year,
       time: toFa(time || '15:30'),

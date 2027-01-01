@@ -229,7 +229,7 @@ export function SettingsPage() {
             <div className="flex flex-col gap-2">
               <p className="font-title text-title-md text-amber-700 dark:text-amber-300">👑 حالت طلایی فعال است!</p>
               <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                جایزه‌ات فعال شد: تم طلایی سه‌بعدی، نشان VIP کنار اسمت و دستیار ویژه. ممنون که کد اشا رو داشتی!
+                جایزه‌ات فعال شد: بخش عادت‌ها برات باز شد و اونجا تم طلایی سه‌بعدی داری. ممنون که کد اشا رو داشتی!
               </p>
               <button type="button" onClick={() => { localStorage.removeItem('nezamyar_vip'); document.body.classList.remove('vip-gold'); setVip(false); }} className="self-start px-3.5 py-1.5 rounded-md border border-amber-400 text-amber-700 dark:text-amber-300 font-label text-label-md">
                 خاموش کردن حالت طلایی
@@ -253,7 +253,6 @@ export function SettingsPage() {
                   const normalized = giftCode.trim().toLowerCase().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/\s+/g, '');
                   if (normalized === 'asha123' || normalized === 'اشا123') {
                     localStorage.setItem('nezamyar_vip', '1');
-                    document.body.classList.add('vip-gold');
                     setVip(true);
                   } else {
                     setGiftError(true);

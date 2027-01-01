@@ -68,6 +68,8 @@ export interface TaskModalOptions {
   task?: Task;
   quadrant?: Quadrant;
   day?: number;
+  month?: string;
+  year?: string;
   timeBlock?: TimeBlock;
   time?: string;
 }

@@ -1,4 +1,4 @@
-const CACHE = 'nezamyar-v18';
+const CACHE = 'nezamyar-v19';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -16,14 +16,15 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
+  if (request.headers.has('range')) return;
   const sameOrigin = new URL(request.url).origin === self.location.origin;
+  if (!sameOrigin) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request, { cache: 'no-store' })
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE).then((c) => c.put('./index.html', copy));
+          if (response.ok) { const copy = response.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); }
           return response;
         })
         .catch(() => caches.match('./index.html'))
