@@ -63,7 +63,7 @@ export function AriaAssistantPage() {
   const { tasks, habits, profile } = useApp();
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
-    try { return JSON.parse(localStorage.getItem('nezamyar_aria_chat') ?? '[]') as ChatMessage[]; } catch { return []; }
+    try { const raw = JSON.parse(localStorage.getItem('nezamyar_aria_chat') ?? '[]'); return Array.isArray(raw) ? raw.filter((m) => m && typeof m.text === 'string' && (m.sender === 'user' || m.sender === 'aria')) : []; } catch { return []; }
   });
   useEffect(() => {
     try { localStorage.setItem('nezamyar_aria_chat', JSON.stringify(messages.slice(-50))); } catch { /* ignore */ }

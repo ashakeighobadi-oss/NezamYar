@@ -59,7 +59,7 @@ export function DailyPlannerPage() {
           const meta = TIME_BLOCK_META[block];
           const style = BLOCK_STYLES[block];
           const todays = tasks.filter(isTodayTask);
-          const pool = todays.length > 0 ? todays : tasks;
+          const pool = todays;
           const list = pool.filter((t) => (t.timeBlock || 'morning') === block);
           const isDropTarget = dragOverBlock === block;
 

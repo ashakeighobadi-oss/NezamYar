@@ -46,11 +46,10 @@ export function CalendarPage() {
     () =>
       tasks
         .filter((t) => !t.completed)
-        .sort((a, b) => {
-          const ma = JALALI_MONTHS.indexOf((a.month ?? '') as never);
-          const mb = JALALI_MONTHS.indexOf((b.month ?? '') as never);
-          return ma - mb || (a.day || 0) - (b.day || 0);
-        })
+        .map((t) => ({ t, ord: (Number(String(t.year ?? '').replace(/[۰-۹]/g, (c) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)))) || 0) * 372 + Math.max(0, JALALI_MONTHS.indexOf((t.month ?? '') as never)) * 31 + (t.day || 0) }))
+        .filter(({ ord }) => ord === 0 || ord >= TODAY_YEAR_NUM * 372 + TODAY_MONTH_INDEX * 31 + TODAY_DAY)
+        .sort((a, b) => a.ord - b.ord)
+        .map(({ t }) => t)
         .slice(0, 6),
     [tasks]
   );

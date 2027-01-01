@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Header } from '../components/Header';
 import { Icon } from '../components/Icon';
 import { useApp } from '../store/AppContext';
-import { TODAY_FULL_LABEL, toFa } from '../utils/persian';
+import { TODAY_FULL_LABEL, TODAY_WEEKDAY_INDEX, toFa } from '../utils/persian';
 
-const CHART_DAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'امروز', 'جمعه'];
+const CHART_DAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
 
 function getFormattedClock(): string {
   const now = new Date();
@@ -27,7 +27,14 @@ export function DashboardPage() {
   const pending = total - completed;
   const q1Pending = tasks.filter((t) => t.quadrant === 'q1' && !t.completed).length;
   const pct = total ? Math.round((completed / total) * 100) : 0;
-  const maxChartVal = Math.max(completed, 1);
+  const weekStart = new Date(); weekStart.setHours(0,0,0,0); weekStart.setDate(weekStart.getDate() - TODAY_WEEKDAY_INDEX);
+  const chartVals = CHART_DAYS.map((_, i) => tasks.filter((t) => {
+    if (!t.completed) return false;
+    const when = t.completedAt ?? t.createdAt;
+    const d = new Date(when); d.setHours(0,0,0,0);
+    return Math.round((d.getTime() - weekStart.getTime()) / 86400000) === i;
+  }).length);
+  const maxChartVal = Math.max(...chartVals, 1);
 
   const importantPending = tasks
     .filter((t) => !t.completed && (t.quadrant === 'q1' || t.quadrant === 'q2'))
@@ -209,8 +216,8 @@ export function DashboardPage() {
 
             <div className="grid grid-cols-7 gap-gutter-sm items-end h-52 pt-4">
               {CHART_DAYS.map((day, i) => {
-                const isToday = i === 5;
-                const val = isToday ? completed : 0;
+                const isToday = i === TODAY_WEEKDAY_INDEX;
+                const val = chartVals[i];
                 const h = val ? Math.max(16, Math.round((val / maxChartVal) * 90)) : 6;
                 return (
                   <div key={day} className="flex flex-col items-center gap-2 h-full justify-end">
