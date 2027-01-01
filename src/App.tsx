@@ -344,13 +344,15 @@ function WelcomeIntro() {
 }
 
 function AppShell() {
+  const { activePage, toastMessage } = useApp();
+
   useEffect(() => {
     try {
-      if (localStorage.getItem('nezamyar_vip') === '1') document.body.classList.add('vip-gold');
+      const vip = localStorage.getItem('nezamyar_vip') === '1';
+      document.body.classList.toggle('vip-gold', vip && activePage === 'habits');
     } catch { /* ignore */ }
-  }, []);
+  }, [activePage]);
 
-  const { activePage, toastMessage } = useApp();
 
   // 3D tilt: cards lean toward the cursor (desktop pointers only).
   useEffect(() => {
