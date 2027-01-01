@@ -6,11 +6,15 @@ export function SupportPage() {
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const [copied, setCopied] = useState(false);
+  const [sent, setSent] = useState(false);
 
   const send = () => {
     const subject = encodeURIComponent('پیام پشتیبانی نظم‌یار');
-    const body = encodeURIComponent(`سلام اشا،\n\n${message}\n\n— ${name || 'یک کاربر نظم‌یار'}`);
-    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+    const bodyText = `سلام اشا،\n\n${message}\n\n— ${name || 'یک کاربر نظم‌یار'}`;
+    const body = encodeURIComponent(bodyText);
+    navigator.clipboard?.writeText(bodyText).catch(() => {});
+    setSent(true);
+    window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${SUPPORT_EMAIL}&su=${subject}&body=${body}`, '_blank');
   };
 
   return (
@@ -46,6 +50,11 @@ export function SupportPage() {
         >
           📩 بفرست برای اشا
         </button>
+        {sent && (
+          <p className="mt-4 text-center font-body text-body-sm text-teal-600 dark:text-teal-300">
+            ✅ جیمیل برات باز شد؛ فقط دکمه ارسال رو بزن. اگه باز نشد، متن پیامت کپی شده؛ به ایمیل زیر بفرستش.
+          </p>
+        )}
         <p className="mt-4 text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
           یا مستقیم به این ایمیل پیام بده:
         </p>
